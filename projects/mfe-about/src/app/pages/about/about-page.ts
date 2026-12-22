@@ -1,6 +1,6 @@
 import { ChangeDetectionStrategy, Component, inject } from '@angular/core';
 import { LanguageService } from '@portfolio/core';
-import { ABOUT_CONTENT } from '../../content/about-content';
+import { ABOUT_CONTENT } from '../../data/about-content';
 
 /** About page: profile. Experience, skills and contacts arrive in milestone M2. */
 @Component({

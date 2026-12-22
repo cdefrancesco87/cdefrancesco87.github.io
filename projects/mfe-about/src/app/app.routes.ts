@@ -1,6 +1,6 @@
 import type { Routes } from '@angular/router';
 import { withPageTitle } from '@portfolio/core';
-import { ABOUT_CONTENT } from './content/about-content';
+import { ABOUT_CONTENT } from './data/about-content';
 import { AboutPage } from './pages/about/about-page';
 
 /**

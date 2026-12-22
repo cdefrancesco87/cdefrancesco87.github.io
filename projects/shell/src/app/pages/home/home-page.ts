@@ -1,7 +1,7 @@
 import { ChangeDetectionStrategy, Component, inject } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import { LanguageService } from '@portfolio/core';
-import { HOME_CONTENT } from '../../content/home-content';
+import { HOME_CONTENT } from '../../data/home-content';
 
 /** Home: who Claudio is, then an index of the site's sections. */
 @Component({

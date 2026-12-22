@@ -7,7 +7,7 @@ import {
 } from '@angular/core';
 import { LanguageService } from '@portfolio/core';
 import { RemoteFallback } from '@portfolio/ui';
-import { SHELL_TEXTS } from '../../content/shell-texts';
+import { SHELL_TEXTS } from '../../data/shell-texts';
 
 /**
  * Reloads the page. A full reload is the reliable retry for a remote: it

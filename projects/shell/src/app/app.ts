@@ -7,7 +7,7 @@ import {
   type ThemePreference,
 } from '@portfolio/core';
 import { ChoiceSwitch, SiteLayout, type ChoiceOption } from '@portfolio/ui';
-import { SHELL_TEXTS } from './content/shell-texts';
+import { SHELL_TEXTS } from './data/shell-texts';
 
 /** Site frame: header with navigation and switches, routed page, footer. */
 @Component({
