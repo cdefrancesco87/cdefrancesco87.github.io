@@ -1,14 +1,11 @@
-import { ApplicationConfig, provideBrowserGlobalErrorListeners } from '@angular/core';
-import { provideRouter } from '@angular/router';
-import { portfolioPreset, portfolioThemeOptions } from '@portfolio/ui';
-import { providePrimeNG } from 'primeng/config';
+import { provideStandaloneRemote } from '@portfolio/core';
+import { providePortfolioTheme } from '@portfolio/ui';
 import { routes } from './app.routes';
 
-/** Standalone start only: inside the site, the shell provides all of this. */
-export const appConfig: ApplicationConfig = {
-  providers: [
-    provideBrowserGlobalErrorListeners(),
-    provideRouter(routes),
-    providePrimeNG({ theme: { preset: portfolioPreset, options: portfolioThemeOptions } }),
-  ],
+/**
+ * Standalone start only: inside the site, the shell provides all of this.
+ * bootstrapApplication checks it against ApplicationConfig.
+ */
+export const appConfig = {
+  providers: [provideStandaloneRemote(routes), providePortfolioTheme()],
 };

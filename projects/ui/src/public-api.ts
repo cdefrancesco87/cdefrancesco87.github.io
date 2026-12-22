@@ -9,3 +9,5 @@ export * from './lib/atoms/section-heading/section-heading';
 export * from './lib/molecules/tag-list/tag-list';
 export * from './lib/molecules/link-list/link-list';
 export * from './lib/organisms/timeline-entry/timeline-entry';
+export * from './lib/molecules/link-card/link-card';
+export * from './lib/theme/provide-portfolio-theme';
