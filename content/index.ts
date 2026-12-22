@@ -4,3 +4,4 @@
  */
 export * from './person';
 export * from './technologies';
+export * from './experience';
