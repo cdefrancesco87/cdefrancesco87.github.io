@@ -3,3 +3,9 @@ allowBuilds:
   esbuild: true
   lmdb: true
   msgpackr-extract: true
+
+# Native Federation resolves shared packages from the top-level node_modules.
+# PrimeNG's own dependencies are not hoisted by pnpm by default, so the build
+# could not share them (and PrimeNG's theme state must be one singleton).
+publicHoistPattern:
+  - '@primeuix/*'
