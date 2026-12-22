@@ -21,6 +21,10 @@ async function boundaryErrors(filePath, source) {
 }
 
 const forbidden = [
+  [
+    'projects/mfe-projects/src/app/page.ts',
+    "import { toSignal } from '@angular/core/rxjs-interop';",
+  ],
   ['projects/ui/src/lib/card.ts', "import { PERSON } from '@portfolio/content';"],
   ['projects/core/src/lib/x.ts', "import { PERSON } from '@portfolio/content';"],
   ['content/person.ts', "import { x } from '@portfolio/ui';"],
@@ -36,6 +40,7 @@ const forbidden = [
 ];
 
 const allowed = [
+  ['projects/shell/src/app/app.ts', "import { toSignal } from '@angular/core/rxjs-interop';"],
   ['projects/shell/src/app/app.ts', "import { PERSON } from '@portfolio/content';"],
   ['projects/mfe-about/src/app/page.ts', "import { TECHNOLOGIES } from '@portfolio/content';"],
   ['content/person.ts', "import type { Person } from '@portfolio/core';"],
