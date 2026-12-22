@@ -12,7 +12,9 @@ For example: `feat(fe): add button component`.
 
 - **type**: `feat`, `fix`, `chore`, `refactor`, `docs`, `test`, `perf`, `style`, `build`, `ci`, `revert`.
 - **scope** (mandatory): `fe` (frontend), `be` (backend), `ops` (scripts, build, deploy), `ci`, `deps`, `docs`.
-  Add a scope only after agreeing on it, in `commitlint.config.mjs`: pull request labels are derived from it.
+  Add a scope only after agreeing on it, in `commitlint.config.mjs` and in the label map of
+  `.github/workflows/pr-labels.yml`: pull requests get descriptive labels from type and scope
+  (`feat(fe)` → "feature", "frontend").
 - **summary**: imperative mood, lowercase start, no final period, header at most 72 characters.
 - No AI attribution trailers (`Co-Authored-By: <AI tool>`, `Claude-Session`, ...).
 
