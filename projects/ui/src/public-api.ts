@@ -13,3 +13,4 @@ export * from './lib/molecules/link-card/link-card';
 export * from './lib/theme/provide-portfolio-theme';
 export * from './lib/organisms/rich-text/rich-text';
 export * from './lib/organisms/rich-text/rich-text-nodes';
+export * from './lib/molecules/page-intro/page-intro';
