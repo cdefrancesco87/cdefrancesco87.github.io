@@ -101,6 +101,8 @@ export const TECHNOLOGIES = {
   joomla: { name: 'Joomla', category: 'backend', inSkills: false },
   reactNative: { name: 'React Native', category: 'frontend', inSkills: false },
   expo: { name: 'Expo', category: 'frontend', inSkills: false },
+  nativeFederation: { name: 'Native Federation', category: 'architecture', inSkills: false },
+  vitest: { name: 'Vitest', category: 'testing', inSkills: false },
 } as const satisfies Record<string, Technology<TechnologyCategory>>;
 
 /** Id of a catalogue entry: use it to cite a technology anywhere on the site. */

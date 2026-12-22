@@ -5,3 +5,4 @@
 export * from './person';
 export * from './technologies';
 export * from './experience';
+export * from './projects';
