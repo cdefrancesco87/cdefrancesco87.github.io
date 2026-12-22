@@ -40,7 +40,8 @@
         "test": {
           "builder": "@angular/build:unit-test",
           "options": {
-            "buildTarget": "shell:esbuild:development"
+            "buildTarget": "shell:esbuild:development",
+            "setupFiles": ["testing/reset-browser-state.ts"]
           }
         },
         "esbuild": {
@@ -137,7 +138,8 @@
         "test": {
           "builder": "@angular/build:unit-test",
           "options": {
-            "buildTarget": "mfe-about:esbuild:development"
+            "buildTarget": "mfe-about:esbuild:development",
+            "setupFiles": ["testing/reset-browser-state.ts"]
           }
         },
         "esbuild": {
@@ -220,7 +222,8 @@
         "test": {
           "builder": "@angular/build:unit-test",
           "options": {
-            "tsConfig": "projects/ui/tsconfig.spec.json"
+            "tsConfig": "projects/ui/tsconfig.spec.json",
+            "setupFiles": ["testing/reset-browser-state.ts"]
           },
           "configurations": {
             "ci": {
@@ -258,7 +261,8 @@
         "test": {
           "builder": "@angular/build:unit-test",
           "options": {
-            "tsConfig": "projects/core/tsconfig.spec.json"
+            "tsConfig": "projects/core/tsconfig.spec.json",
+            "setupFiles": ["testing/reset-browser-state.ts"]
           },
           "configurations": {
             "ci": {
