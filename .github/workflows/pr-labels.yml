@@ -2,13 +2,14 @@
 # `type(scope): summary`: `feat(fe): ...` gets "type: feat" and "scope: fe".
 # Labels from an earlier title are removed, so they always match the title.
 #
-# pull_request_target gives the token write access to labels also for PRs
-# from forks. It is safe here because no code from the pull request is
-# checked out or run: the script only reads the title.
+# Uses pull_request, not pull_request_target: GitHub blocks the latter on
+# public repositories by default, and it is not needed. For PRs opened from
+# this repository the token may write labels; PRs from forks get a read-only
+# token, so the job is skipped for them.
 name: PR labels
 
 on:
-  pull_request_target:
+  pull_request:
     types: [opened, edited, reopened, synchronize]
 
 permissions:
@@ -17,6 +18,7 @@ permissions:
 
 jobs:
   label:
+    if: github.event.pull_request.head.repo.full_name == github.repository
     runs-on: ubuntu-latest
     steps:
       - uses: actions/github-script@v9
