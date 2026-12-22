@@ -41,6 +41,44 @@ test.describe('navigation between shell and remotes', () => {
   });
 });
 
+test.describe('projects', () => {
+  test('goes from the list to a project and back', async ({ page }) => {
+    await page.goto('/projects');
+    await page.getByRole('link', { name: 'Questo portfolio' }).click();
+
+    await expect(page).toHaveURL(/\/projects\/portfolio$/);
+    await expect(page.getByRole('heading', { level: 1, name: 'Questo portfolio' })).toBeVisible();
+    await expect(page).toHaveTitle('Questo portfolio · Claudio De Francesco');
+
+    await page.getByRole('link', { name: /Tutti i progetti/ }).click();
+    await expect(page).toHaveURL(/\/projects$/);
+    await expect(page.getByRole('heading', { level: 1, name: 'Progetti' })).toBeVisible();
+  });
+
+  test('opens a project deep link with status 200', async ({ page }) => {
+    const response = await page.goto('/projects/modular-monorepo-migration');
+
+    expect(response?.status()).toBe(200);
+    await expect(
+      page.getByRole('heading', { level: 1, name: 'Migrazione a un monorepo Angular modulare' }),
+    ).toBeVisible();
+  });
+
+  test('answers an unknown project with status 404 and a way back', async ({ page }) => {
+    const response = await page.goto('/projects/no-such-project');
+
+    expect(response?.status()).toBe(404);
+    await expect(
+      page.getByRole('heading', { level: 1, name: 'Progetto non trovato' }),
+    ).toBeVisible();
+    await expect(page).toHaveTitle('Progetto non trovato · Claudio De Francesco');
+    await expect(page.getByRole('link', { name: /Tutti i progetti/ })).toHaveAttribute(
+      'href',
+      '/projects',
+    );
+  });
+});
+
 test.describe('remote failure', () => {
   test('shows a fallback with retry while the rest of the site keeps working', async ({ page }) => {
     await page.route('**/mfe-about/**', (route) => route.abort());
