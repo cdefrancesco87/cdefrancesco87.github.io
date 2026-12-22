@@ -37,5 +37,12 @@
 
   <router-outlet />
 
-  <p siteFooter>Claudio De Francesco</p>
+  <div siteFooter class="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+    <p>{{ name }}</p>
+    <ui-link-list
+      [label]="texts.contacts[language()]"
+      [links]="contactLinks"
+      [newTabLabel]="texts.opensInNewTab[language()]"
+    />
+  </div>
 </ui-site-layout>

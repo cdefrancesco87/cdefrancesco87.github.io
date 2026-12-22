@@ -8,10 +8,11 @@ export interface HomeIndexEntry {
   readonly link: string;
 }
 
-/** Home page content. Source: Claudio's CV; nothing here is invented. */
+/**
+ * Home page content. Name and role come from PERSON (@portfolio/content).
+ * Source: the CV; nothing here is invented.
+ */
 export const HOME_CONTENT = {
-  name: 'Claudio De Francesco',
-  role: { it: 'Frontend Engineer · Angular', en: 'Frontend Engineer · Angular' },
   intro: {
     it: 'Frontend engineer con 10 anni di esperienza nello sviluppo web, di cui 4 su Angular e TypeScript. L’esperienza da project manager mi permette di stimare, pianificare e lavorare direttamente con clienti e team di prodotto.',
     en: 'Frontend engineer with 10 years of experience in web development, including 4 years on Angular and TypeScript. My project management background lets me estimate, plan and work directly with clients and product teams.',
