@@ -1,4 +1,10 @@
-import { ChangeDetectionStrategy, Component, input } from '@angular/core';
+import {
+  ChangeDetectionStrategy,
+  Component,
+  input,
+  viewChild,
+  type ElementRef,
+} from '@angular/core';
 
 /**
  * Page frame of the site: skip link, header, main content and footer, in a
@@ -10,6 +16,7 @@ import { ChangeDetectionStrategy, Component, input } from '@angular/core';
   template: `
     <a
       href="#main-content"
+      (click)="skipToContent($event)"
       class="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-50 focus:rounded-md focus:bg-surface focus:px-4 focus:py-2 focus:shadow-raised"
     >
       {{ skipLinkLabel() }}
@@ -18,7 +25,7 @@ import { ChangeDetectionStrategy, Component, input } from '@angular/core';
       <header class="border-b border-border py-5">
         <ng-content select="[siteHeader]" />
       </header>
-      <main id="main-content" tabindex="-1" class="flex-1 py-10 outline-none sm:py-16">
+      <main #main id="main-content" tabindex="-1" class="flex-1 py-10 outline-none sm:py-16">
         <ng-content />
       </main>
       <footer class="border-t border-border py-6 text-sm text-text-muted">
@@ -31,4 +38,13 @@ import { ChangeDetectionStrategy, Component, input } from '@angular/core';
 export class SiteLayout {
   /** Text of the "skip to content" link, first stop for keyboard users. */
   readonly skipLinkLabel = input.required<string>();
+
+  private readonly main = viewChild.required<ElementRef<HTMLElement>>('main');
+
+  // With <base href="/">, a plain "#main-content" link resolves to
+  // "/#main-content" and navigates to the home page; move focus instead.
+  protected skipToContent(event: Event): void {
+    event.preventDefault();
+    this.main().nativeElement.focus();
+  }
 }
