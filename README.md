@@ -3,9 +3,9 @@
 Personal portfolio built with Angular 21 micro frontends (Native Federation), PrimeNG and
 Tailwind CSS, published on GitHub Pages at <https://cdefrancesco87.github.io>.
 
-> Work in progress. The walking skeleton is live: shell, the about remote, theme and
-> language switch. Projects, blog (Contentful), share pages and the open-to-work badge
-> follow, one milestone at a time.
+> Work in progress. Live: shell, the about and projects remotes, theme and language
+> switch. Blog (Contentful), share pages and the open-to-work badge follow, one
+> milestone at a time.
 
 ## Architecture
 
@@ -14,14 +14,18 @@ flowchart LR
   subgraph Browser
     Shell["shell (host)<br/>layout · navigation · home · 404"]
     About["mfe-about (remote)<br/>/about"]
+    Projects["mfe-projects (remote)<br/>/projects, /projects/:slug"]
   end
   Manifest[["federation.manifest.json"]]
   Shell -- reads --> Manifest
   Shell -- "loads ./routes at runtime" --> About
+  Shell -- "loads ./routes at runtime" --> Projects
   Shell --> UI["@portfolio/ui<br/>atoms · molecules · templates · PrimeNG preset"]
   Shell --> Core["@portfolio/core<br/>theme · language · route contracts"]
   About --> UI
   About --> Core
+  Projects --> UI
+  Projects --> Core
   UI --> Tokens["design-tokens<br/>CSS variables, light/dark"]
 ```
 
@@ -38,7 +42,7 @@ Requires Node 22 (see `.nvmrc`) and pnpm (version pinned in `package.json`).
 
 ```sh
 pnpm install   # also installs the git hooks
-pnpm start     # dev: shell on :4200, mfe-about on :4201, proxied under /mfe-about
+pnpm start     # dev: shell on :4200, mfe-about on :4201, mfe-projects on :4202 (proxied)
 pnpm build     # build every app and assemble dist/site (the Pages artifact)
 pnpm preview   # serve dist/site like GitHub Pages on :4300
 pnpm e2e       # Playwright + axe on dist/site
@@ -51,10 +55,12 @@ A remote also runs standalone: `pnpm ng serve mfe-about`.
 `deploy-pages.yml` runs on every push to `main`. It builds, assembles `dist/site`, runs
 the e2e suite on it, and deploys with the official Pages actions. The artifact contains:
 
-- the shell at the root, and each remote in its own folder (`/mfe-about/`);
+- the shell at the root, and each remote in its own folder (`/mfe-about/`,
+  `/mfe-projects/`);
 - `404.html`, a copy of the shell, so unknown paths still start the app and show the
   404 page with status 404;
-- `<route>/index.html` for each static route, so deep links and refresh answer 200;
+- `<route>/index.html` for each static route (about, projects and every project slug),
+  so deep links and refresh answer 200, while an unknown project answers 404;
 - `.nojekyll`.
 
 ## Adding a remote
@@ -70,7 +76,12 @@ the e2e suite on it, and deploys with the official Pages actions. The artifact c
    `{ path: '<name>', loadChildren: () => loadRemoteRoutes('mfe<Name>') }` in the shell,
    a dev proxy entry in `projects/shell/proxy.dev.json`, and the folder and route to
    `tools/assemble-site.mjs`.
-5. Add its build to the `build` script and e2e tests for its pages.
+5. Make its `app.config.ts` provide `provideStandaloneRemote(routes)` (from
+   `@portfolio/core`) and `providePortfolioTheme()` (from `@portfolio/ui`). Do not use
+   `@angular/core/rxjs-interop` in a remote: the shell does not share it, so the remote
+   would bind its own copy to a second Angular core (NG0203). Lint enforces this.
+6. Add its build and tests to the `build` and `test` scripts, its tsconfigs to the root
+   `tsconfig.json` references, and e2e tests for its pages.
 
 ## Workspace
 
