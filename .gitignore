@@ -1,0 +1,46 @@
+# AI assistant instructions and local configuration.
+# Kept out of the repository by project rule; scripts/check-ai-files.sh
+# fails a commit or CI run if one of them is force-added.
+PROMPT.md
+CLAUDE.md
+CLAUDE.local.md
+**/CLAUDE.md
+.claude/
+.mcp.json
+AGENTS.md
+GEMINI.md
+.gemini/
+.cursor/
+.cursorrules
+.github/copilot-instructions.md
+.aider*
+.windsurfrules
+.continue/
+
+# Dependencies
+node_modules/
+.pnpm-store/
+
+# Build and test output
+dist/
+out-tsc/
+coverage/
+playwright-report/
+test-results/
+blob-report/
+.angular/
+.nx/
+*.tsbuildinfo
+
+# Environment and secrets
+.env
+.env.*
+!.env.example
+
+# Editors and OS
+.vscode/*
+!.vscode/extensions.json
+.idea/
+.DS_Store
+Thumbs.db
+*.log
