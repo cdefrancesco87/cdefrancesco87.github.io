@@ -1,5 +1,4 @@
 /*
- * Public API Surface of ui
+ * Public API of @portfolio/ui.
  */
-
-export * from './lib/ui';
+export {};
