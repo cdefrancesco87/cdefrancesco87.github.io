@@ -23,4 +23,6 @@ export const SHELL_TEXTS = {
     en: 'This section did not load. The rest of the site works: please try again shortly.',
   },
   retry: { it: 'Riprova', en: 'Try again' },
+  contacts: { it: 'Contatti', en: 'Contacts' },
+  opensInNewTab: { it: 'si apre in una nuova scheda', en: 'opens in a new tab' },
 } as const satisfies Record<string, Translation>;

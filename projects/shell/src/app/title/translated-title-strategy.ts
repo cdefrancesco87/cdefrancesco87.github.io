@@ -1,9 +1,11 @@
 import { Injectable, effect, inject, signal, untracked } from '@angular/core';
 import { Title } from '@angular/platform-browser';
 import { TitleStrategy, type RouterStateSnapshot } from '@angular/router';
-import { LanguageService, readPageTitle, type Translation } from '@portfolio/core';
+import { PERSON } from '@portfolio/content';
+import { fullName, LanguageService, readPageTitle, type Translation } from '@portfolio/core';
 
-export const SITE_NAME = 'Claudio De Francesco';
+/** Shown in every page title. */
+export const SITE_NAME = fullName(PERSON);
 
 /**
  * Sets the document title from the deepest route's page title (see

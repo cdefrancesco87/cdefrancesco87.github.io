@@ -41,6 +41,19 @@ describe('App', () => {
     expect(host.querySelector('footer')).not.toBeNull();
   });
 
+  it('lists the public email and profiles in the footer', async () => {
+    const { host } = await renderApp();
+
+    const footerLinks = [...host.querySelectorAll('footer a')].map((link) =>
+      link.getAttribute('href'),
+    );
+    expect(footerLinks).toEqual([
+      'mailto:c.defrancesco@live.it',
+      'https://www.linkedin.com/in/claudio-de-francesco-63a56a2a',
+      'https://github.com/cdefrancesco87',
+    ]);
+  });
+
   it('switches the interface language from the language switch', async () => {
     const { fixture, host, toggle } = await renderApp();
 
