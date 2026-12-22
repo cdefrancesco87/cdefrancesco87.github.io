@@ -1,23 +1,21 @@
-import { ChangeDetectionStrategy, Component, inject } from '@angular/core';
+import { ChangeDetectionStrategy, Component, computed, inject } from '@angular/core';
 import { LanguageService } from '@portfolio/core';
+import { LinkList, SectionHeading, TagList, TimelineEntry } from '@portfolio/ui';
 import { ABOUT_CONTENT } from '../../data/about-content';
+import { CONTACT_LINKS, educationViews, roleViews, skillGroups } from './about-view';
 
-/** About page: profile. Experience, skills and contacts arrive in milestone M2. */
+/** About page: profile, experience, skills, education and contacts. */
 @Component({
   selector: 'about-page',
-  template: `
-    <article class="flex flex-col gap-6">
-      <h1 class="text-3xl font-semibold tracking-tight sm:text-4xl">
-        {{ content.title[language()] }}
-      </h1>
-      <p class="max-w-prose text-lg leading-relaxed text-text-muted">
-        {{ content.profile[language()] }}
-      </p>
-    </article>
-  `,
+  imports: [SectionHeading, TimelineEntry, TagList, LinkList],
+  templateUrl: './about-page.html',
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class AboutPage {
   protected readonly content = ABOUT_CONTENT;
   protected readonly language = inject(LanguageService).language;
+  protected readonly roles = computed(() => roleViews(this.language()));
+  protected readonly skills = computed(() => skillGroups(this.language()));
+  protected readonly education = computed(() => educationViews(this.language()));
+  protected readonly contactLinks = CONTACT_LINKS;
 }
