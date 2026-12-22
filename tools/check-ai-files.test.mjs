@@ -6,8 +6,9 @@ import { mkdtempSync, mkdirSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { dirname, join } from 'node:path';
 import { describe, it } from 'node:test';
+import { fileURLToPath } from 'node:url';
 
-const script = new URL('../scripts/check-ai-files.sh', import.meta.url).pathname;
+const script = fileURLToPath(new URL('../scripts/check-ai-files.sh', import.meta.url));
 
 /** @param {string[]} files */
 function repoWithStaged(files) {
