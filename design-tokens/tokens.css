@@ -1,0 +1,70 @@
+/*
+ * Design tokens: the single source for colours, typography, radii, shadows and
+ * motion. Plain CSS, no framework code. The PrimeNG preset and the Tailwind
+ * theme both read these variables; nothing else defines a colour.
+ *
+ * The theme is chosen by data-theme on <html> ("light" or "dark"), set before
+ * first paint by the inline script in the shell's index.html.
+ * Text/background pairs meet WCAG 2.2 AA (4.5:1) in both themes.
+ */
+
+:root,
+:root[data-theme='light'] {
+  color-scheme: light;
+
+  --color-background: #fbfbfa;
+  --color-surface: #ffffff;
+  --color-surface-raised: #f3f3f1;
+  --color-text: #17181c;
+  --color-text-muted: #565a64;
+  --color-border: #e2e2df;
+  --color-border-strong: #c9c9c4;
+  --color-accent: #1f4fa3;
+  --color-accent-hover: #183f84;
+  --color-accent-contrast: #ffffff;
+  --color-accent-subtle: #e8eef9;
+  --color-focus-ring: #1f4fa3;
+  --color-danger: #a8261d;
+
+  --shadow-raised: 0 1px 2px rgb(23 24 28 / 0.06), 0 4px 16px rgb(23 24 28 / 0.06);
+}
+
+:root[data-theme='dark'] {
+  color-scheme: dark;
+
+  --color-background: #0f1115;
+  --color-surface: #161a20;
+  --color-surface-raised: #1d222a;
+  --color-text: #e9eaee;
+  --color-text-muted: #a3a8b4;
+  --color-border: #2a2f38;
+  --color-border-strong: #3a414d;
+  --color-accent: #8fb0ff;
+  --color-accent-hover: #b0c8ff;
+  --color-accent-contrast: #0f1115;
+  --color-accent-subtle: #1c2740;
+  --color-focus-ring: #8fb0ff;
+  --color-danger: #ff9b92;
+
+  --shadow-raised: 0 1px 2px rgb(0 0 0 / 0.4), 0 4px 16px rgb(0 0 0 / 0.3);
+}
+
+:root {
+  --font-sans: 'Geist Variable', ui-sans-serif, system-ui, sans-serif;
+  --font-mono: 'Geist Mono Variable', ui-monospace, monospace;
+
+  --radius-small: 4px;
+  --radius-medium: 8px;
+  --radius-large: 14px;
+
+  --motion-duration-fast: 120ms;
+  --motion-duration-base: 220ms;
+  --motion-easing: cubic-bezier(0.2, 0, 0, 1);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  :root {
+    --motion-duration-fast: 0ms;
+    --motion-duration-base: 0ms;
+  }
+}

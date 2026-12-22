@@ -1,0 +1,67 @@
+import { DestroyRef, DOCUMENT, Injectable, computed, effect, inject, signal } from '@angular/core';
+import { readStoredChoice, storeChoice } from '../storage/stored-choice';
+
+/** The colour theme applied to the page. */
+export type Theme = 'light' | 'dark';
+
+/** What the visitor chose: a fixed theme, or follow the operating system. */
+export type ThemePreference = Theme | 'system';
+
+/** All preferences, in the order the theme switch offers them. */
+export const THEME_PREFERENCES: readonly ThemePreference[] = ['system', 'light', 'dark'];
+
+/**
+ * localStorage key of the preference. The inline script in the shell's
+ * index.html reads the same key to apply the theme before first paint.
+ */
+export const THEME_STORAGE_KEY = 'portfolio.theme';
+
+const DARK_QUERY = '(prefers-color-scheme: dark)';
+
+/**
+ * Owns the theme for the whole site (shell and remotes share this singleton).
+ * Applies it as `data-theme` on `<html>`, which switches tokens, PrimeNG and
+ * Tailwind together, and persists the visitor's choice.
+ */
+@Injectable({ providedIn: 'root' })
+export class ThemeService {
+  private readonly root = inject(DOCUMENT).documentElement;
+  private readonly systemPrefersDark = signal(false);
+
+  /** The visitor's choice; `system` until they pick one. */
+  readonly preference = signal<ThemePreference>(
+    readStoredChoice(THEME_STORAGE_KEY, THEME_PREFERENCES, 'system'),
+  );
+
+  /** The theme actually applied, with `system` resolved. */
+  readonly theme = computed<Theme>(() => {
+    const preference = this.preference();
+    if (preference !== 'system') return preference;
+    return this.systemPrefersDark() ? 'dark' : 'light';
+  });
+
+  constructor() {
+    this.followSystemTheme();
+    effect(() => {
+      this.root.setAttribute('data-theme', this.theme());
+    });
+  }
+
+  /** Applies and persists a preference. */
+  choose(preference: ThemePreference): void {
+    this.preference.set(preference);
+    storeChoice(THEME_STORAGE_KEY, preference);
+  }
+
+  private followSystemTheme(): void {
+    const query = window.matchMedia(DARK_QUERY);
+    this.systemPrefersDark.set(query.matches);
+    const onChange = (event: { matches: boolean }): void => {
+      this.systemPrefersDark.set(event.matches);
+    };
+    query.addEventListener('change', onChange);
+    inject(DestroyRef).onDestroy(() => {
+      query.removeEventListener('change', onChange);
+    });
+  }
+}
