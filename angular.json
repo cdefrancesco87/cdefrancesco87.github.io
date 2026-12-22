@@ -278,6 +278,103 @@
           }
         }
       }
+    },
+    "mfe-projects": {
+      "projectType": "application",
+      "schematics": {},
+      "root": "projects/mfe-projects",
+      "sourceRoot": "projects/mfe-projects/src",
+      "prefix": "projects",
+      "architect": {
+        "build": {
+          "builder": "@angular-architects/native-federation:build",
+          "options": {},
+          "configurations": {
+            "production": {
+              "target": "mfe-projects:esbuild:production"
+            },
+            "development": {
+              "target": "mfe-projects:esbuild:development",
+              "dev": true
+            }
+          },
+          "defaultConfiguration": "production"
+        },
+        "serve": {
+          "builder": "@angular-architects/native-federation:build",
+          "options": {
+            "target": "mfe-projects:serve-original:development",
+            "rebuildDelay": 500,
+            "dev": true,
+            "cacheExternalArtifacts": false,
+            "port": 0
+          }
+        },
+        "test": {
+          "builder": "@angular/build:unit-test",
+          "options": {
+            "buildTarget": "mfe-projects:esbuild:development",
+            "setupFiles": ["testing/reset-browser-state.ts"]
+          }
+        },
+        "esbuild": {
+          "builder": "@angular/build:application",
+          "options": {
+            "browser": "projects/mfe-projects/src/main.ts",
+            "tsConfig": "projects/mfe-projects/tsconfig.app.json",
+            "assets": [
+              {
+                "glob": "**/*",
+                "input": "projects/mfe-projects/public"
+              },
+              {
+                "glob": "apply-saved-preferences.js",
+                "input": "design-tokens"
+              }
+            ],
+            "styles": ["projects/ui/styles/site.css"],
+            "polyfills": ["es-module-shims"]
+          },
+          "configurations": {
+            "production": {
+              "budgets": [
+                {
+                  "type": "initial",
+                  "maximumWarning": "500kB",
+                  "maximumError": "1MB"
+                },
+                {
+                  "type": "anyComponentStyle",
+                  "maximumWarning": "4kB",
+                  "maximumError": "8kB"
+                }
+              ],
+              "outputHashing": "all"
+            },
+            "development": {
+              "optimization": false,
+              "extractLicenses": false,
+              "sourceMap": true
+            }
+          },
+          "defaultConfiguration": "production"
+        },
+        "serve-original": {
+          "builder": "@angular/build:dev-server",
+          "configurations": {
+            "production": {
+              "buildTarget": "mfe-projects:esbuild:production"
+            },
+            "development": {
+              "buildTarget": "mfe-projects:esbuild:development"
+            }
+          },
+          "defaultConfiguration": "development",
+          "options": {
+            "port": 4202
+          }
+        }
+      }
     }
   }
 }

@@ -1,0 +1,59 @@
+<div class="flex flex-col gap-10">
+  <a routerLink=".." class="w-fit text-sm text-accent underline underline-offset-4">
+    ← {{ texts.backToList[language()] }}
+  </a>
+  @if (project(); as project) {
+    <header class="flex flex-col gap-4">
+      <p class="font-mono text-xs text-text-muted">
+        {{ texts.kind[project.kind][language()] }}
+        @if (project.period) {
+          · {{ project.period }}
+        }
+      </p>
+      <h1 class="text-3xl font-semibold tracking-tight sm:text-4xl">{{ project.title }}</h1>
+      <p class="max-w-prose text-lg leading-relaxed text-text-muted">{{ project.summary }}</p>
+    </header>
+
+    <section aria-labelledby="what-i-did" class="flex flex-col gap-4">
+      <ui-section-heading number="01" headingId="what-i-did">
+        {{ texts.whatIDid[language()] }}
+      </ui-section-heading>
+      <ul
+        class="flex max-w-prose list-disc flex-col gap-2 pl-5 leading-relaxed marker:text-border-strong"
+      >
+        @for (highlight of project.highlights; track highlight) {
+          <li>{{ highlight }}</li>
+        }
+      </ul>
+    </section>
+
+    @if (project.technologies.length > 0) {
+      <section aria-labelledby="technologies" class="flex flex-col gap-4">
+        <ui-section-heading number="02" headingId="technologies">
+          {{ texts.technologies[language()] }}
+        </ui-section-heading>
+        <ui-tag-list [label]="texts.technologies[language()]" [tags]="project.technologies" />
+      </section>
+    }
+
+    @if (project.links.length > 0) {
+      <section aria-labelledby="links" class="flex flex-col gap-4">
+        <ui-section-heading number="03" headingId="links">
+          {{ texts.links[language()] }}
+        </ui-section-heading>
+        <ui-link-list
+          [label]="texts.links[language()]"
+          [links]="project.links"
+          [newTabLabel]="texts.opensInNewTab[language()]"
+        />
+      </section>
+    }
+  } @else {
+    <header class="flex flex-col gap-4">
+      <h1 class="text-3xl font-semibold tracking-tight sm:text-4xl">
+        {{ texts.notFound[language()] }}
+      </h1>
+      <p class="text-lg text-text-muted">{{ texts.notFoundMessage[language()] }}</p>
+    </header>
+  }
+</div>

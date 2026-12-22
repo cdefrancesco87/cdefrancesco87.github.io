@@ -41,6 +41,12 @@
       "path": "./projects/mfe-about/tsconfig.spec.json"
     },
     {
+      "path": "./projects/mfe-projects/tsconfig.app.json"
+    },
+    {
+      "path": "./projects/mfe-projects/tsconfig.spec.json"
+    },
+    {
       "path": "./projects/ui/tsconfig.lib.json"
     },
     {
