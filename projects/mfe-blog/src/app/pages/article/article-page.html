@@ -1,0 +1,64 @@
+<div class="flex flex-col gap-10">
+  <a routerLink=".." class="w-fit text-sm text-accent underline underline-offset-4">
+    ← {{ texts.backToList[language()] }}
+  </a>
+
+  @switch (collection.status()) {
+    @case ('loading') {
+      <div aria-busy="true" class="flex flex-col gap-4">
+        <span class="sr-only" role="status">{{ texts.loading[language()] }}</span>
+        <div class="h-10 w-2/3 animate-pulse rounded-md bg-surface-raised"></div>
+        <div class="h-64 animate-pulse rounded-md bg-surface-raised"></div>
+      </div>
+    }
+    @case ('error') {
+      <blog-unavailable />
+    }
+    @default {
+      @if (shown(); as shown) {
+        <article
+          [attr.lang]="shown.language === language() ? null : shown.language"
+          class="flex flex-col gap-8"
+        >
+          <header class="flex flex-col gap-4">
+            <p class="font-mono text-xs text-text-muted">
+              <time [attr.datetime]="found()?.article?.publishDate">{{ shown.date }}</time>
+            </p>
+            <h1 class="text-3xl font-semibold tracking-tight sm:text-4xl">
+              {{ shown.version.title }}
+            </h1>
+            @if (shown.onlyIn) {
+              <p [attr.lang]="language()" class="text-sm text-text-muted">
+                {{ texts.onlyIn[language()] }} {{ texts.languageName[shown.language][language()] }}.
+              </p>
+            }
+            <p class="max-w-prose text-lg leading-relaxed text-text-muted">
+              {{ shown.version.excerpt }}
+            </p>
+          </header>
+          @if (shown.cover; as cover) {
+            <img
+              [src]="cover.url"
+              [alt]="cover.alt"
+              [attr.width]="cover.width"
+              [attr.height]="cover.height"
+              class="h-auto w-full rounded-md border border-border"
+            />
+          }
+          <ui-rich-text
+            [blocks]="shown.version.body"
+            [newTabLabel]="texts.opensInNewTab[language()]"
+          />
+          @if (shown.tags.length > 0) {
+            <ui-tag-list [label]="texts.tags[language()]" [tags]="shown.tags" />
+          }
+        </article>
+      } @else {
+        <ui-page-intro
+          [title]="texts.notFound[language()]"
+          [lead]="texts.notFoundMessage[language()]"
+        />
+      }
+    }
+  }
+</div>

@@ -1,0 +1,42 @@
+<div class="flex flex-col gap-10">
+  <ui-page-intro [title]="texts.title[language()]" [lead]="texts.intro[language()]" />
+
+  @switch (collection.status()) {
+    @case ('loading') {
+      <div aria-busy="true" class="grid gap-4 sm:grid-cols-2">
+        <span class="sr-only" role="status">{{ texts.loading[language()] }}</span>
+        @for (placeholder of [1, 2]; track placeholder) {
+          <div class="h-44 animate-pulse rounded-md border border-border bg-surface-raised"></div>
+        }
+      </div>
+    }
+    @case ('error') {
+      <blog-unavailable />
+    }
+    @default {
+      @if (savedOn(); as savedOn) {
+        <p role="status" class="text-sm text-text-muted">
+          {{ texts.savedOn[language()] }} {{ savedOn }}.
+        </p>
+      }
+      @if (cards().length === 0) {
+        <p class="text-text-muted">{{ texts.empty[language()] }}</p>
+      } @else {
+        <div class="grid gap-4 sm:grid-cols-2">
+          @for (card of cards(); track card.id) {
+            <div [attr.lang]="card.lang === language() ? null : card.lang">
+              <ui-link-card
+                [title]="card.title"
+                [link]="card.slug"
+                [meta]="card.meta"
+                [summary]="card.excerpt"
+                [tagsLabel]="texts.tags[language()]"
+                [tags]="card.tags"
+              />
+            </div>
+          }
+        </div>
+      }
+    }
+  }
+</div>
