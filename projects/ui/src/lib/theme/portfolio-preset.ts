@@ -44,6 +44,29 @@ const colorRoles = {
 };
 
 /**
+ * ToggleButton (used by SelectButton) reads Aura's surface palette directly;
+ * mapping it to tokens keeps its labels readable (WCAG AA) in both themes.
+ */
+const toggleButtonColors = {
+  root: {
+    background: 'var(--color-surface-raised)',
+    checkedBackground: 'var(--color-surface-raised)',
+    hoverBackground: 'var(--color-surface-raised)',
+    borderColor: 'var(--color-border)',
+    color: 'var(--color-text-muted)',
+    hoverColor: 'var(--color-text)',
+    checkedColor: 'var(--color-text)',
+    checkedBorderColor: 'var(--color-border)',
+  },
+  content: { checkedBackground: 'var(--color-surface)' },
+  icon: {
+    color: 'var(--color-text-muted)',
+    hoverColor: 'var(--color-text)',
+    checkedColor: 'var(--color-text)',
+  },
+};
+
+/**
  * PrimeNG preset of the site: Aura's structure with colours, radii and focus
  * ring taken from the design tokens, so PrimeNG and Tailwind always agree.
  */
@@ -55,12 +78,17 @@ export const portfolioPreset = definePreset(Aura, {
     formField: { borderRadius: 'var(--radius-medium)' },
     colorScheme: { light: colorRoles, dark: colorRoles },
   },
+  components: {
+    togglebutton: { colorScheme: { light: toggleButtonColors, dark: toggleButtonColors } },
+  },
 });
 
 /** PrimeNG theme options: dark mode follows the same data-theme switch as the tokens. */
 export const portfolioThemeOptions = {
   darkModeSelector: "[data-theme='dark']",
-  // Rendered in its own cascade layer, declared before Tailwind utilities in
-  // site.css, so utility classes can override PrimeNG styles.
-  cssLayer: { name: 'primeng' },
+  // PrimeNG renders in its own cascade layer and injects its own layer-order
+  // statement before Tailwind's. The order must match site.css: above
+  // Tailwind's base (whose reset would otherwise strip PrimeNG's padding) and
+  // below utilities (so utility classes can override PrimeNG).
+  cssLayer: { name: 'primeng', order: 'theme, base, primeng, components, utilities' },
 } as const;
