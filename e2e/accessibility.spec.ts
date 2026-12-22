@@ -11,6 +11,7 @@ const PAGES = [
   { path: '/projects', heading: 'Progetti' },
   { path: '/projects/portfolio', heading: 'Questo portfolio' },
   { path: '/projects/no-such-project', heading: 'Progetto non trovato' },
+  { path: '/blog', heading: 'Blog' },
   { path: '/does-not-exist', heading: 'Pagina non trovata' },
 ];
 
