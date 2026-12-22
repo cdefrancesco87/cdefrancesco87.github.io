@@ -37,5 +37,14 @@ export const HOME_CONTENT = {
       },
       link: '/projects',
     },
+    {
+      number: '03',
+      label: { it: 'Blog', en: 'Blog' },
+      description: {
+        it: 'Note su frontend, architettura e gestione dei progetti',
+        en: 'Notes on frontend, architecture and project management',
+      },
+      link: '/blog',
+    },
   ] satisfies HomeIndexEntry[],
 } as const;

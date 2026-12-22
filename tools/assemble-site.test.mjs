@@ -4,7 +4,13 @@ import { existsSync, mkdirSync, mkdtempSync, readFileSync, writeFileSync } from 
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { describe, it } from 'node:test';
-import { assembleSite, loadContent, staticRoutes, withHead } from './assemble-site.mjs';
+import {
+  assembleSite,
+  loadContent,
+  snapshotArticleSlugs,
+  staticRoutes,
+  withHead,
+} from './assemble-site.mjs';
 
 function fakeDist() {
   const dist = mkdtempSync(join(tmpdir(), 'dist-'));
@@ -110,13 +116,27 @@ describe('loadContent', () => {
   });
 });
 
+describe('snapshotArticleSlugs', () => {
+  it('lists the slugs of every saved article in both languages', () => {
+    const snapshot = {
+      articles: [
+        { versions: { it: { slug: 'ciao' }, en: { slug: 'hello' } } },
+        { versions: { it: { slug: 'solo' } } },
+      ],
+    };
+    assert.deepEqual(snapshotArticleSlugs(snapshot), ['ciao', 'hello', 'solo']);
+  });
+});
+
 describe('staticRoutes', () => {
-  it('gives about, the project list and every known project its own page', () => {
-    assert.deepEqual(staticRoutes(['first', 'second']), [
+  it('gives about, projects, the blog and every known project and article its own page', () => {
+    assert.deepEqual(staticRoutes({ projectSlugs: ['first'], articleSlugs: ['ciao', 'hello'] }), [
       'about',
       'projects',
       'projects/first',
-      'projects/second',
+      'blog',
+      'blog/ciao',
+      'blog/hello',
     ]);
   });
 });

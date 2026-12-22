@@ -35,7 +35,7 @@ describe('App', () => {
     const links = [...(navigation?.querySelectorAll('a') ?? [])].map((link) =>
       link.textContent.trim(),
     );
-    expect(links).toEqual(['Home', 'Chi sono', 'Progetti']);
+    expect(links).toEqual(['Home', 'Chi sono', 'Progetti', 'Blog']);
     expect(host.querySelectorAll('main')).toHaveLength(1);
     expect(host.querySelector('main router-outlet')).not.toBeNull();
     expect(host.querySelector('footer')).not.toBeNull();
