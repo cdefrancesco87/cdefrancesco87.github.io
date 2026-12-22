@@ -1,0 +1,66 @@
+import { expect, test } from '@playwright/test';
+
+test.describe('navigation between shell and remotes', () => {
+  test('goes from the home page to the about remote and back', async ({ page }) => {
+    await page.goto('/');
+    await expect(
+      page.getByRole('heading', { level: 1, name: 'Claudio De Francesco' }),
+    ).toBeVisible();
+
+    await page
+      .getByRole('navigation', { name: 'Indice' })
+      .getByRole('link', { name: /Chi sono/ })
+      .click();
+    await expect(page).toHaveURL(/\/about$/);
+    await expect(page.getByRole('heading', { level: 1, name: 'Chi sono' })).toBeVisible();
+    await expect(page).toHaveTitle('Chi sono · Claudio De Francesco');
+
+    await page
+      .getByRole('navigation', { name: 'Navigazione principale' })
+      .getByRole('link', { name: 'Home' })
+      .click();
+    await expect(
+      page.getByRole('heading', { level: 1, name: 'Claudio De Francesco' }),
+    ).toBeVisible();
+  });
+
+  test('opens a deep link directly with status 200 and survives a refresh', async ({ page }) => {
+    const response = await page.goto('/about');
+    expect(response?.status()).toBe(200);
+    await expect(page.getByRole('heading', { level: 1, name: 'Chi sono' })).toBeVisible();
+
+    await page.reload();
+    await expect(page.getByRole('heading', { level: 1, name: 'Chi sono' })).toBeVisible();
+  });
+
+  test('answers an unknown path with status 404 and the not-found page', async ({ page }) => {
+    const response = await page.goto('/does-not-exist');
+    expect(response?.status()).toBe(404);
+    await expect(page.getByRole('heading', { level: 1, name: 'Pagina non trovata' })).toBeVisible();
+    await expect(page.getByRole('link', { name: 'Torna alla home' })).toHaveAttribute('href', '/');
+  });
+});
+
+test.describe('remote failure', () => {
+  test('shows a fallback with retry while the rest of the site keeps working', async ({ page }) => {
+    await page.route('**/mfe-about/**', (route) => route.abort());
+
+    await page.goto('/about');
+    await expect(
+      page.getByRole('heading', { level: 1, name: 'Sezione non disponibile' }),
+    ).toBeVisible();
+
+    await page
+      .getByRole('navigation', { name: 'Navigazione principale' })
+      .getByRole('link', { name: 'Home' })
+      .click();
+    await expect(
+      page.getByRole('heading', { level: 1, name: 'Claudio De Francesco' }),
+    ).toBeVisible();
+
+    await page.goBack();
+    await page.unroute('**/mfe-about/**');
+    await page.getByRole('button', { name: 'Riprova' }).click();
+    await expect(page.getByRole('heading', { level: 1, name: 'Chi sono' })).toBeVisible();
+  });
+});
