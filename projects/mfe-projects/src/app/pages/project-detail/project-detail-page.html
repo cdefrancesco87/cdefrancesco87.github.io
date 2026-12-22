@@ -49,11 +49,9 @@
       </section>
     }
   } @else {
-    <header class="flex flex-col gap-4">
-      <h1 class="text-3xl font-semibold tracking-tight sm:text-4xl">
-        {{ texts.notFound[language()] }}
-      </h1>
-      <p class="text-lg text-text-muted">{{ texts.notFoundMessage[language()] }}</p>
-    </header>
+    <ui-page-intro
+      [title]="texts.notFound[language()]"
+      [lead]="texts.notFoundMessage[language()]"
+    />
   }
 </div>
