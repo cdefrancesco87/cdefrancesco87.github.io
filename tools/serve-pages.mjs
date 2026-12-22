@@ -5,6 +5,7 @@
 import { readFile, stat } from 'node:fs/promises';
 import { createServer } from 'node:http';
 import { extname, join, resolve, sep } from 'node:path';
+import { pathToFileURL } from 'node:url';
 
 const CONTENT_TYPES = {
   '.html': 'text/html; charset=utf-8',
@@ -62,7 +63,8 @@ export function startPagesServer(folder, port) {
   return new Promise((done) => server.listen(port, '127.0.0.1', () => done(server)));
 }
 
-if (import.meta.url === `file://${process.argv[1]}`) {
+// pathToFileURL percent-encodes like import.meta.url does (spaces, accents).
+if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {
   const [folder = 'dist/site', port = '4300'] = process.argv.slice(2);
   const server = await startPagesServer(folder, Number(port));
   console.log(`Serving ${folder} on http://127.0.0.1:${port}`);

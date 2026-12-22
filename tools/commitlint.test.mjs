@@ -2,10 +2,11 @@
 // mandatory scope from the agreed list and no AI attribution trailers.
 import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
+import { fileURLToPath } from 'node:url';
 import lint from '@commitlint/lint';
 import load from '@commitlint/load';
 
-const config = await load({}, { cwd: new URL('..', import.meta.url).pathname });
+const config = await load({}, { cwd: fileURLToPath(new URL('..', import.meta.url)) });
 
 /** @param {string} message */
 async function isValid(message) {

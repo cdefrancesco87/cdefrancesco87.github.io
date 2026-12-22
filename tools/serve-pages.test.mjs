@@ -1,9 +1,11 @@
 // Verifies that the local server answers like GitHub Pages: files as-is,
 // folders through their index.html, and unknown paths with 404.html and 404.
 import assert from 'node:assert/strict';
-import { mkdtempSync, mkdirSync, writeFileSync } from 'node:fs';
+import { spawn } from 'node:child_process';
+import { copyFileSync, mkdtempSync, mkdirSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
+import { fileURLToPath } from 'node:url';
 import { after, before, describe, it } from 'node:test';
 import { startPagesServer } from './serve-pages.mjs';
 
@@ -47,5 +49,21 @@ describe('serve-pages', () => {
   it('never serves files outside the root', async () => {
     const response = await fetch(`${base}/..%2f..%2fetc%2fpasswd`);
     assert.equal(response.status, 404);
+  });
+});
+
+describe('serve-pages command line', () => {
+  it('starts when its own path contains a space', { timeout: 5000 }, async () => {
+    const folder = mkdtempSync(join(tmpdir(), 'with space-'));
+    const script = join(folder, 'serve-pages.mjs');
+    copyFileSync(fileURLToPath(new URL('serve-pages.mjs', import.meta.url)), script);
+
+    const child = spawn(process.execPath, [script, root, '0']);
+    try {
+      const firstLine = await new Promise((done) => child.stdout.once('data', done));
+      assert.match(String(firstLine), /^Serving /);
+    } finally {
+      child.kill();
+    }
   });
 });
