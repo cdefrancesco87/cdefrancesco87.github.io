@@ -37,4 +37,18 @@ describe('SiteLayout', () => {
     expect(skipLink?.getAttribute('href')).toBe(`#${main?.id ?? 'missing'}`);
     expect(main?.getAttribute('tabindex')).toBe('-1');
   });
+
+  it('moves focus to the main content when the skip link is used', async () => {
+    const fixture = TestBed.createComponent(Host);
+    await fixture.whenStable();
+    const host = fixture.nativeElement as HTMLElement;
+    document.body.appendChild(host);
+
+    const event = new MouseEvent('click', { bubbles: true, cancelable: true });
+    host.querySelector('a')?.dispatchEvent(event);
+
+    expect(event.defaultPrevented).toBe(true);
+    expect(document.activeElement).toBe(host.querySelector('main'));
+    host.remove();
+  });
 });
