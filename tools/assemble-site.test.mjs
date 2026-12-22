@@ -9,7 +9,10 @@ import { assembleSite } from './assemble-site.mjs';
 function fakeDist() {
   const dist = mkdtempSync(join(tmpdir(), 'dist-'));
   mkdirSync(join(dist, 'shell', 'browser'), { recursive: true });
-  writeFileSync(join(dist, 'shell', 'browser', 'index.html'), '<html>shell</html>');
+  writeFileSync(
+    join(dist, 'shell', 'browser', 'index.html'),
+    '<html><head><title>Portfolio</title><meta name="description" content="Portfolio" /></head></html>',
+  );
   writeFileSync(join(dist, 'shell', 'browser', 'main.js'), 'shell');
   mkdirSync(join(dist, 'mfe-about', 'browser'), { recursive: true });
   writeFileSync(join(dist, 'mfe-about', 'browser', 'remoteEntry.json'), '{}');
@@ -21,7 +24,11 @@ const options = (dist) => ({
   output: join(dist, 'site'),
   remotes: ['mfe-about'],
   routes: ['about', 'blog/:slug'],
+  head: { title: 'Ada Lovelace', description: 'Engineer & "analyst" <maths>' },
 });
+
+const EXPECTED_INDEX =
+  '<html><head><title>Ada Lovelace</title><meta name="description" content="Engineer &amp; &quot;analyst&quot; &lt;maths&gt;" /></head></html>';
 
 describe('assembleSite', () => {
   it('puts the shell at the root and each remote in its own folder', async () => {
@@ -37,18 +44,22 @@ describe('assembleSite', () => {
     await assembleSite(options(dist));
 
     assert.ok(existsSync(join(dist, 'site', '.nojekyll')));
-    assert.equal(readFileSync(join(dist, 'site', '404.html'), 'utf8'), '<html>shell</html>');
+    assert.equal(readFileSync(join(dist, 'site', '404.html'), 'utf8'), EXPECTED_INDEX);
   });
 
   it('gives each static route its own index.html, so deep links answer 200', async () => {
     const dist = fakeDist();
     await assembleSite(options(dist));
 
-    assert.equal(
-      readFileSync(join(dist, 'site', 'about', 'index.html'), 'utf8'),
-      '<html>shell</html>',
-    );
+    assert.equal(readFileSync(join(dist, 'site', 'about', 'index.html'), 'utf8'), EXPECTED_INDEX);
     assert.equal(existsSync(join(dist, 'site', 'blog')), false, 'parameterised routes are skipped');
+  });
+
+  it('writes the site title and description, escaped, into every entry page', async () => {
+    const dist = fakeDist();
+    await assembleSite(options(dist));
+
+    assert.equal(readFileSync(join(dist, 'site', 'index.html'), 'utf8'), EXPECTED_INDEX);
   });
 
   it('replaces a previous artifact entirely', async () => {

@@ -1,6 +1,6 @@
 import type { Translation } from '@portfolio/core';
 
-/** About page content. Source: Claudio's CV (IT and EN); nothing here is invented. */
+/** About page content. Source: the CV (IT and EN); nothing here is invented. */
 export const ABOUT_CONTENT = {
   title: { it: 'Chi sono', en: 'About' },
   profile: {
