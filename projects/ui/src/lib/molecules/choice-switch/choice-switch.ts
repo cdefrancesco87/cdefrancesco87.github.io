@@ -21,7 +21,6 @@ let nextId = 0;
   template: `
     <span class="sr-only" [id]="labelId">{{ label() }}</span>
     <p-selectbutton
-      size="small"
       optionLabel="label"
       optionValue="value"
       [allowEmpty]="false"
