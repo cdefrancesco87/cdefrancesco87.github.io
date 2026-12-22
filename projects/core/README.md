@@ -1,6 +1,14 @@
 # @portfolio/core
 
-Models, content access, i18n and theme state shared by the applications. No dependency on `@portfolio/ui`.
+State and contracts shared by the shell and the remotes, as singletons. No dependency on
+`@portfolio/ui` and no UI.
 
-- Entry point: `src/public-api.ts` (import as `@portfolio/core`).
-- Test: `pnpm ng test core --watch=false` (coverage target ≥ 90%).
+- `ThemeService`: light, dark or system (default), persisted, applied as `data-theme` on
+  `<html>`; follows the operating system live while the choice is "system".
+- `LanguageService`: Italian (default) or English, persisted, switches at runtime
+  without a reload and keeps `<html lang>` in step. `translate()` gives a signal per text.
+- `withPageTitle` / `readPageTitle`: route data contract for translated page titles,
+  used by shell and remote routes alike.
+
+Entry point: `src/public-api.ts` (import as `@portfolio/core`).
+Test: `pnpm ng test core --watch=false --configuration ci` (fails below 90% coverage).
