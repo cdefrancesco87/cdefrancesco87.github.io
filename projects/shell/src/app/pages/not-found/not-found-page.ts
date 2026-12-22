@@ -1,7 +1,7 @@
 import { ChangeDetectionStrategy, Component, inject } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import { LanguageService } from '@portfolio/core';
-import { SHELL_TEXTS } from '../../content/shell-texts';
+import { SHELL_TEXTS } from '../../data/shell-texts';
 
 /** Page for any URL that matches no route. */
 @Component({

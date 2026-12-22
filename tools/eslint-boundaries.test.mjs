@@ -21,6 +21,11 @@ async function boundaryErrors(filePath, source) {
 }
 
 const forbidden = [
+  ['projects/ui/src/lib/card.ts', "import { PERSON } from '@portfolio/content';"],
+  ['projects/core/src/lib/x.ts', "import { PERSON } from '@portfolio/content';"],
+  ['content/person.ts', "import { x } from '@portfolio/ui';"],
+  ['projects/shell/src/app/app.ts', "import { PERSON } from '../../../../content/person';"],
+  ['content/person.ts', "import { x } from '../projects/shell/src/app/app';"],
   ['projects/ui/src/lib/button.ts', "import { x } from '@portfolio/core';"],
   ['projects/core/src/lib/model.ts', "import { x } from '@portfolio/ui';"],
   ['projects/mfe-about/src/app/page.ts', "import { x } from '../../../shell/src/app/app';"],
@@ -31,6 +36,10 @@ const forbidden = [
 ];
 
 const allowed = [
+  ['projects/shell/src/app/app.ts', "import { PERSON } from '@portfolio/content';"],
+  ['projects/mfe-about/src/app/page.ts', "import { TECHNOLOGIES } from '@portfolio/content';"],
+  ['content/person.ts', "import type { Person } from '@portfolio/core';"],
+  ['content/index.ts', "export * from './person';"],
   ['projects/shell/src/app/app.ts', "import { x } from '@portfolio/ui';"],
   ['projects/mfe-about/src/app/page.ts', "import { x } from '@portfolio/core';"],
   ['projects/ui/src/lib/card.ts', "import { x } from './button';"],
