@@ -1,0 +1,65 @@
+<article class="flex flex-col gap-14">
+  <header class="flex flex-col gap-6">
+    <h1 class="text-3xl font-semibold tracking-tight sm:text-4xl">
+      {{ content.title[language()] }}
+    </h1>
+    <p class="max-w-prose text-lg leading-relaxed text-text-muted">
+      {{ content.profile[language()] }}
+    </p>
+  </header>
+
+  <section aria-labelledby="experience" class="flex flex-col">
+    <ui-section-heading number="01" headingId="experience">
+      {{ content.sections.experience[language()] }}
+    </ui-section-heading>
+    @for (role of roles(); track role.title + role.organisation) {
+      <ui-timeline-entry
+        [title]="role.title"
+        [organisation]="role.organisation"
+        [period]="role.period"
+        [summary]="role.summary"
+        [highlights]="role.highlights"
+        [tagsLabel]="content.technologies[language()]"
+        [tags]="role.technologies"
+      />
+    }
+  </section>
+
+  <section aria-labelledby="skills" class="flex flex-col gap-6">
+    <ui-section-heading number="02" headingId="skills">
+      {{ content.sections.skills[language()] }}
+    </ui-section-heading>
+    <div class="grid gap-6 sm:grid-cols-2">
+      @for (group of skills(); track group.heading) {
+        <div class="flex flex-col gap-3">
+          <h3 class="text-sm font-medium">{{ group.heading }}</h3>
+          <ui-tag-list [label]="group.heading" [tags]="group.skills" />
+        </div>
+      }
+    </div>
+  </section>
+
+  <section aria-labelledby="education" class="flex flex-col gap-4">
+    <ui-section-heading number="03" headingId="education">
+      {{ content.sections.education[language()] }}
+    </ui-section-heading>
+    @for (entry of education(); track entry.title) {
+      <div>
+        <h3 class="text-lg font-medium">{{ entry.title }}</h3>
+        <p class="text-text-muted">{{ entry.detail }}</p>
+      </div>
+    }
+  </section>
+
+  <section aria-labelledby="contacts" class="flex flex-col gap-4">
+    <ui-section-heading number="04" headingId="contacts">
+      {{ content.sections.contacts[language()] }}
+    </ui-section-heading>
+    <p class="max-w-prose text-text-muted">{{ content.contactsIntro[language()] }}</p>
+    <ui-link-list
+      [label]="content.contactLinks[language()]"
+      [links]="contactLinks"
+      [newTabLabel]="content.opensInNewTab[language()]"
+    />
+  </section>
+</article>
