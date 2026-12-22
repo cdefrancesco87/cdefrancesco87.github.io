@@ -3,7 +3,7 @@ import { defineConfig, devices } from '@playwright/test';
 // E2e tests run against the built site served like GitHub Pages
 // (tools/serve-pages.mjs), never against the dev server.
 const PORT = 4300;
-const SITE_FOLDER = process.env['E2E_SITE_FOLDER'] ?? 'dist/shell/browser';
+const SITE_FOLDER = process.env['E2E_SITE_FOLDER'] ?? 'dist/site';
 
 export default defineConfig({
   testDir: 'e2e',

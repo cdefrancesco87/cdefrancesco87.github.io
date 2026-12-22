@@ -3,9 +3,9 @@
   "version": "0.0.0",
   "scripts": {
     "ng": "ng",
-    "start": "ng serve shell",
-    "build": "ng build shell && ng build mfe-about",
-    "test": "ng test shell --watch=false && ng test mfe-about --watch=false",
+    "start": "ng serve mfe-about & ng serve shell",
+    "build": "ng build shell && ng build mfe-about && node tools/assemble-site.mjs",
+    "test": "ng test core --watch=false --configuration ci && ng test ui --watch=false --configuration ci && ng test shell --watch=false && ng test mfe-about --watch=false",
     "test:tools": "node --test tools/*.test.mjs",
     "lint": "eslint .",
     "format": "prettier --write .",
@@ -13,7 +13,8 @@
     "prepare": "husky",
     "check:ai-files": "bash scripts/check-ai-files.sh",
     "check:duplicates": "jscpd",
-    "e2e": "playwright test"
+    "e2e": "playwright test",
+    "preview": "node tools/serve-pages.mjs dist/site 4300"
   },
   "private": true,
   "packageManager": "pnpm@12.18.0",

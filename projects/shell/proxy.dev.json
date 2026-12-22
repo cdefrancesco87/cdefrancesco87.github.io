@@ -1,0 +1,7 @@
+{
+  "/mfe-about": {
+    "target": "http://localhost:4201",
+    "pathRewrite": { "^/mfe-about": "" },
+    "secure": false
+  }
+}

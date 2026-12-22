@@ -27,6 +27,25 @@ async function isFile(path) {
   return (await stat(path).catch(() => null))?.isFile() ?? false;
 }
 
+/** @param {string} path */
+async function isFolder(path) {
+  return (await stat(path).catch(() => null))?.isDirectory() ?? false;
+}
+
+/**
+ * GitHub Pages answers a folder path without trailing slash with a 301 to the
+ * same path plus "/". Returns that target, or null when no redirect applies.
+ * @param {string} root @param {string} urlPath
+ */
+async function folderRedirect(root, urlPath) {
+  if (urlPath.endsWith('/')) return null;
+  const candidate = resolve(root, `.${decodeURIComponent(urlPath)}`);
+  if (!candidate.startsWith(root + sep)) return null;
+  return (await isFolder(candidate)) && (await isFile(join(candidate, 'index.html')))
+    ? `${urlPath}/`
+    : null;
+}
+
 /**
  * Maps a URL path to a file inside root, or null when there is none.
  * @param {string} root @param {string} urlPath
@@ -49,18 +68,34 @@ export function startPagesServer(folder, port) {
   const root = resolve(folder);
   const server = createServer((request, response) => {
     const urlPath = new URL(request.url ?? '/', 'http://localhost').pathname;
-    findFile(root, urlPath)
+    folderRedirect(root, urlPath)
       .catch(() => null)
-      .then(async (file) => {
-        const status = file ? 200 : 404;
-        const path = file ?? join(root, '404.html');
-        const body = await readFile(path).catch(() => Buffer.from('Not Found'));
-        const type = CONTENT_TYPES[/** @type {keyof typeof CONTENT_TYPES} */ (extname(path))];
-        response.writeHead(status, { 'content-type': type ?? 'application/octet-stream' });
-        response.end(body);
+      .then((location) => {
+        if (location) {
+          response.writeHead(301, { location }).end();
+          return;
+        }
+        serveFile(root, urlPath, response);
       });
   });
   return new Promise((done) => server.listen(port, '127.0.0.1', () => done(server)));
+}
+
+/**
+ * @param {string} root @param {string} urlPath
+ * @param {import('node:http').ServerResponse} response
+ */
+function serveFile(root, urlPath, response) {
+  findFile(root, urlPath)
+    .catch(() => null)
+    .then(async (file) => {
+      const status = file ? 200 : 404;
+      const path = file ?? join(root, '404.html');
+      const body = await readFile(path).catch(() => Buffer.from('Not Found'));
+      const type = CONTENT_TYPES[/** @type {keyof typeof CONTENT_TYPES} */ (extname(path))];
+      response.writeHead(status, { 'content-type': type ?? 'application/octet-stream' });
+      response.end(body);
+    });
 }
 
 // pathToFileURL percent-encodes like import.meta.url does (spaces, accents).
