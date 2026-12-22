@@ -54,7 +54,7 @@
                 "input": "projects/shell/public"
               }
             ],
-            "styles": ["projects/shell/src/styles.css"],
+            "styles": ["projects/ui/styles/site.css"],
             "polyfills": ["es-module-shims"]
           },
           "configurations": {
@@ -146,7 +146,7 @@
                 "input": "projects/mfe-about/public"
               }
             ],
-            "styles": ["projects/mfe-about/src/styles.css"],
+            "styles": ["projects/ui/styles/site.css"],
             "polyfills": ["es-module-shims"]
           },
           "configurations": {
@@ -212,6 +212,18 @@
           "builder": "@angular/build:unit-test",
           "options": {
             "tsConfig": "projects/ui/tsconfig.spec.json"
+          },
+          "configurations": {
+            "ci": {
+              "coverage": true,
+              "coverageReporters": ["text-summary", "lcov"],
+              "coverageThresholds": {
+                "statements": 90,
+                "branches": 90,
+                "functions": 90,
+                "lines": 90
+              }
+            }
           }
         }
       }
@@ -238,6 +250,18 @@
           "builder": "@angular/build:unit-test",
           "options": {
             "tsConfig": "projects/core/tsconfig.spec.json"
+          },
+          "configurations": {
+            "ci": {
+              "coverage": true,
+              "coverageReporters": ["text-summary", "lcov"],
+              "coverageThresholds": {
+                "statements": 90,
+                "branches": 90,
+                "functions": 90,
+                "lines": 90
+              }
+            }
           }
         }
       }

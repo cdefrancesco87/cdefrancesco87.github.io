@@ -1,0 +1,61 @@
+/*
+ * The site's single style entry point: tokens, fonts, Tailwind and the
+ * PrimeNG bridge. In the integrated site only the shell loads it; a remote
+ * running standalone loads this same file, so both look identical.
+ */
+
+/* Cascade order: PrimeNG sits below Tailwind utilities, so utilities win. */
+@layer theme, base, primeng, components, utilities;
+
+@import '@fontsource-variable/geist';
+@import '@fontsource-variable/geist-mono';
+@import '../../../design-tokens/tokens.css';
+@import 'tailwindcss';
+@import 'tailwindcss-primeui';
+
+/* Scan every project, so classes used by libraries and remotes are generated
+   even though only the shell builds this file. */
+@source '../../';
+
+/* One switch for everything: data-theme on <html>. */
+@custom-variant dark (&:where([data-theme='dark'], [data-theme='dark'] *));
+
+/* Tailwind utilities map to the tokens; no second palette. */
+@theme inline {
+  --color-background: var(--color-background);
+  --color-surface: var(--color-surface);
+  --color-surface-raised: var(--color-surface-raised);
+  --color-text: var(--color-text);
+  --color-text-muted: var(--color-text-muted);
+  --color-border: var(--color-border);
+  --color-border-strong: var(--color-border-strong);
+  --color-accent: var(--color-accent);
+  --color-accent-hover: var(--color-accent-hover);
+  --color-accent-contrast: var(--color-accent-contrast);
+  --color-accent-subtle: var(--color-accent-subtle);
+  --color-danger: var(--color-danger);
+  --font-sans: var(--font-sans);
+  --font-mono: var(--font-mono);
+  --radius-sm: var(--radius-small);
+  --radius-md: var(--radius-medium);
+  --radius-lg: var(--radius-large);
+  --shadow-raised: var(--shadow-raised);
+}
+
+@layer base {
+  html {
+    background-color: var(--color-background);
+    color: var(--color-text);
+    font-family: var(--font-sans);
+    -webkit-font-smoothing: antialiased;
+  }
+
+  :focus-visible {
+    outline: 2px solid var(--color-focus-ring);
+    outline-offset: 2px;
+  }
+
+  ::selection {
+    background-color: var(--color-accent-subtle);
+  }
+}
