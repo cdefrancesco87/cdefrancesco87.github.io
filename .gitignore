@@ -45,3 +45,6 @@ blob-report/
 .DS_Store
 Thumbs.db
 *.log
+
+# Written by the Native Federation builder on every build
+**/tsconfig.federation.json
