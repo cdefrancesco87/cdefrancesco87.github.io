@@ -1,5 +1,6 @@
 // Refreshes the blog snapshot deployed with the site: the latest articles
-// (up to SNAPSHOT_SIZE), complete in every language, plus their covers.
+// (up to SNAPSHOT_SIZE), complete in every language, plus every image they show
+// (covers and body images), so the fallback works without Contentful.
 // Reuses the site's own mapping and validation (contentful-mapping.ts).
 //
 // Usage (CI or local), with the read-only Content Delivery API token:
@@ -15,11 +16,14 @@ const { mapArticles } = await importTypeScript(new URL('contentful-mapping.ts', 
 const { SNAPSHOT_SIZE, ARTICLE_CONTENT_TYPE } = await importTypeScript(
   new URL('contentful-config.ts', ARTICLES),
 );
-const { SNAPSHOT_COVERS_PATH } = await importTypeScript(new URL('snapshot.ts', ARTICLES));
+const { SNAPSHOT_IMAGES_PATH } = await importTypeScript(new URL('snapshot.ts', ARTICLES));
+const { articleImageUrls, withImageUrls } = await importTypeScript(
+  new URL('article-images.ts', ARTICLES),
+);
 
 export const SNAPSHOT_FOLDER = 'projects/mfe-blog/snapshot';
-/** Covers are saved at this width (Images API `w`); enough for the article page. */
-const COVER_WIDTH = 1200;
+/** Images are saved at this width at most (Images API `w`); enough for the article page. */
+const IMAGE_WIDTH = 1200;
 const IMAGE_EXTENSIONS = new Set(['.jpg', '.jpeg', '.png', '.webp', '.gif', '.avif']);
 
 /** The Content Delivery API request for the latest articles in every locale. */
@@ -52,29 +56,29 @@ async function previousCount(folder) {
   }
 }
 
-/** Downloads a cover; returns the file to save and the cover pointing to it. */
-async function downloadCover(fetch, article) {
-  const { cover } = article;
-  const extension = extname(new URL(cover.url).pathname).toLowerCase();
-  const file = `${article.id}${IMAGE_EXTENSIONS.has(extension) ? extension : '.jpg'}`;
-  const response = await fetch(`${cover.url}?w=${COVER_WIDTH}`);
-  if (!response.ok) throw new Error(`Cover of ${article.id} answered ${response.status}`);
-  const scale = cover.width && cover.width > COVER_WIDTH ? COVER_WIDTH / cover.width : 1;
-  return {
-    file,
-    bytes: Buffer.from(await response.arrayBuffer()),
-    cover: {
-      ...cover,
-      url: `${SNAPSHOT_COVERS_PATH}/${file}`,
-      ...(cover.width ? { width: Math.round(cover.width * scale) } : {}),
-      ...(cover.height ? { height: Math.round(cover.height * scale) } : {}),
-    },
-  };
+/** Downloads one image as `file`. */
+async function downloadImage(fetch, url, file) {
+  const response = await fetch(`${url}?w=${IMAGE_WIDTH}`);
+  if (!response.ok) throw new Error(`Image ${url} answered ${response.status}`);
+  return { file, bytes: Buffer.from(await response.arrayBuffer()) };
+}
+
+/** Downloads every image of an article; returns the files and the article pointing to them. */
+async function saveImages(fetch, article) {
+  const local = new Map();
+  const files = [];
+  for (const [index, url] of articleImageUrls(article).entries()) {
+    const extension = extname(new URL(url).pathname).toLowerCase();
+    const file = `${article.id}-${index + 1}${IMAGE_EXTENSIONS.has(extension) ? extension : '.jpg'}`;
+    files.push(await downloadImage(fetch, url, file));
+    local.set(url, `${SNAPSHOT_IMAGES_PATH}/${file}`);
+  }
+  return { files, article: withImageUrls(article, (url) => local.get(url) ?? url) };
 }
 
 /**
  * Fetches, maps and validates everything first; only then writes the
- * snapshot, replacing the previous one and its unused covers. Nothing is
+ * snapshot, replacing the previous one and its unused images. Nothing is
  * written if any step fails. Zero articles where there were some is refused
  * unless `allowEmpty`.
  */
@@ -93,31 +97,27 @@ export async function refreshSnapshot({
       'Contentful returned zero articles; keeping the previous snapshot (use --allow-empty)',
     );
   }
-  const covers = [];
+  const images = [];
   const saved = [];
   for (const article of articles) {
-    if (!article.cover) {
-      saved.push(article);
-      continue;
-    }
-    const download = await downloadCover(fetch, article);
-    covers.push(download);
-    saved.push({ ...article, cover: download.cover });
+    const result = await saveImages(fetch, article);
+    images.push(...result.files);
+    saved.push(result.article);
   }
-  await writeSnapshot(folder, { savedAt: now().toISOString(), articles: saved }, covers);
+  await writeSnapshot(folder, { savedAt: now().toISOString(), articles: saved }, images);
   return saved.length;
 }
 
-async function writeSnapshot(folder, snapshot, covers) {
-  const coversFolder = join(folder, 'covers');
-  await mkdir(coversFolder, { recursive: true });
-  for (const { file, bytes } of covers) await writeFile(join(coversFolder, file), bytes);
+async function writeSnapshot(folder, snapshot, images) {
+  const imagesFolder = join(folder, 'images');
+  await mkdir(imagesFolder, { recursive: true });
+  for (const { file, bytes } of images) await writeFile(join(imagesFolder, file), bytes);
   const target = join(folder, 'articles.json');
   await writeFile(`${target}.tmp`, `${JSON.stringify(snapshot, null, 2)}\n`);
   await rename(`${target}.tmp`, target);
-  const used = new Set(covers.map(({ file }) => file));
-  for (const file of await readdir(coversFolder)) {
-    if (!used.has(file) && file !== '.gitkeep') await rm(join(coversFolder, file));
+  const used = new Set(images.map(({ file }) => file));
+  for (const file of await readdir(imagesFolder)) {
+    if (!used.has(file) && file !== '.gitkeep') await rm(join(imagesFolder, file));
   }
 }
 

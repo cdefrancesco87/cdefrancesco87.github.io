@@ -3,16 +3,17 @@ import { isObject } from './contentful-reading';
 
 /**
  * The snapshot deployed with the site: up to SNAPSHOT_SIZE latest articles,
- * complete, written by tools/refresh-blog-snapshot.mjs. A cover saved with
- * the snapshot has a url relative to the blog remote ("snapshot-covers/…").
+ * complete, written by tools/refresh-blog-snapshot.mjs. Images (covers and
+ * body images) are saved with it and have urls relative to the blog remote
+ * ("snapshot-images/…").
  */
 export interface ArticleSnapshot {
   readonly savedAt: string | null;
   readonly articles: readonly Article[];
 }
 
-/** Folder, relative to the blog remote, where snapshot covers are served. */
-export const SNAPSHOT_COVERS_PATH = 'snapshot-covers';
+/** Folder, relative to the blog remote, where snapshot images are served. */
+export const SNAPSHOT_IMAGES_PATH = 'snapshot-images';
 
 /** The snapshot if it has the expected shape, else undefined (not usable). */
 export function parseSnapshot(value: unknown): ArticleSnapshot | undefined {

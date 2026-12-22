@@ -25,7 +25,7 @@ the same brief forbids experimental APIs (a lint error here).
   elements. No `innerHTML`, no `bypassSecurityTrustHtml`.
 - **The snapshot is `projects/mfe-blog/snapshot/articles.json`, imported dynamically**: the
   bundler emits it as a separate chunk, loaded only when the blog needs it, and it is always
-  in step with the deployed code. Covers are copied to `/mfe-blog/snapshot-covers/` and
+  in step with the deployed code. Every image (covers and body images) is copied to `/mfe-blog/snapshot-images/` and
   resolved against the remote's own URL (`import.meta.url`), so they work in the site and
   when the remote runs standalone.
 - **No `resource()`**: a small `asyncValue()` in core (signals + a promise, latest load wins,
