@@ -31,10 +31,10 @@ describe('SnapshotArticleSource', () => {
     expect(collection.articles.map((entry) => entry.id)).toEqual(['a']);
   });
 
-  it('resolves saved covers against the blog remote, and leaves remote covers alone', async () => {
+  it('resolves saved images against the blog remote, and leaves remote images alone', async () => {
     const local = await source({
       savedAt: null,
-      articles: [article('snapshot-covers/a.jpg')],
+      articles: [article('snapshot-images/a.jpg')],
     }).list();
     TestBed.resetTestingModule();
     const remote = await source({
@@ -42,8 +42,29 @@ describe('SnapshotArticleSource', () => {
       articles: [article('https://images.ctfassets.net/a.jpg')],
     }).list();
 
-    expect(local.articles[0]?.cover?.url).toBe('https://site.test/mfe-blog/snapshot-covers/a.jpg');
+    expect(local.articles[0]?.cover?.url).toBe('https://site.test/mfe-blog/snapshot-images/a.jpg');
     expect(remote.articles[0]?.cover?.url).toBe('https://images.ctfassets.net/a.jpg');
+  });
+
+  it('loads again after a failed load instead of keeping the failure', async () => {
+    let calls = 0;
+    TestBed.configureTestingModule({
+      providers: [
+        {
+          provide: SNAPSHOT_LOADER,
+          useValue: () => {
+            calls += 1;
+            return calls === 1
+              ? Promise.reject(new Error('chunk failed'))
+              : Promise.resolve({ savedAt: null, articles: [] });
+          },
+        },
+      ],
+    });
+    const snapshotSource = TestBed.inject(SnapshotArticleSource);
+
+    await expect(snapshotSource.list()).rejects.toThrow('chunk failed');
+    await expect(snapshotSource.list()).resolves.toMatchObject({ articles: [] });
   });
 
   it('fails when the snapshot is not usable', async () => {

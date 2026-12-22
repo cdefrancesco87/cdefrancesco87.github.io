@@ -1,5 +1,5 @@
 import { Injectable, InjectionToken, inject } from '@angular/core';
-import type { Article } from './article';
+import { withImageUrls } from './article-images';
 import type { ArticleCollection, ArticleSource } from './article-source';
 import { parseSnapshot } from './snapshot';
 
@@ -9,7 +9,7 @@ export const SNAPSHOT_LOADER = new InjectionToken<() => Promise<unknown>>('SNAPS
   factory: () => () => import('../../../snapshot/articles.json').then((module) => module.default),
 });
 
-/** Base url of the blog remote's files, so snapshot covers resolve in the site and standalone. */
+/** Base url of the blog remote's files, so snapshot images resolve in the site and standalone. */
 export const REMOTE_BASE_URL = new InjectionToken<string>('REMOTE_BASE_URL', {
   providedIn: 'root',
   factory: () => new URL('./', import.meta.url).href,
@@ -28,7 +28,10 @@ export class SnapshotArticleSource implements ArticleSource {
   private collection?: Promise<ArticleCollection>;
 
   list(): Promise<ArticleCollection> {
-    this.collection ??= this.read();
+    this.collection ??= this.read().catch((error: unknown) => {
+      this.collection = undefined; // a later call (e.g. "try again") loads again
+      throw error;
+    });
     return this.collection;
   }
 
@@ -38,15 +41,9 @@ export class SnapshotArticleSource implements ArticleSource {
     return {
       origin: 'snapshot',
       ...(snapshot.savedAt ? { savedAt: snapshot.savedAt } : {}),
-      articles: snapshot.articles.map((article) => this.withAbsoluteCover(article)),
-    };
-  }
-
-  private withAbsoluteCover(article: Article): Article {
-    if (!article.cover || /^https?:/.test(article.cover.url)) return article;
-    return {
-      ...article,
-      cover: { ...article.cover, url: new URL(article.cover.url, this.baseUrl).href },
+      articles: snapshot.articles.map((article) =>
+        withImageUrls(article, (url) => new URL(url, this.baseUrl).href),
+      ),
     };
   }
 }
