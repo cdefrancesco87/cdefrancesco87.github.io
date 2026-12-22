@@ -79,7 +79,8 @@ the e2e suite on it, and deploys with the official Pages actions. The artifact c
 | `projects/shell`     | application | Host: layout, navigation, routing, home, 404        |
 | `projects/mfe-about` | remote      | About page on `/about`                              |
 | `projects/ui`        | library     | Presentational components (atomic design) and theme |
-| `projects/core`      | library     | Theme and language state, shared route contracts    |
+| `projects/core`      | library     | Theme and language state, models, route contracts   |
+| `content/`           | library     | Typed site data: person, technologies, experience   |
 | `design-tokens/`     | CSS         | The only source of colours, fonts, radii, motion    |
 | `tools/`, `scripts/` | tooling     | Artifact assembly, Pages-like server, repo checks   |
 | `docs/adr/`          | docs        | Architecture decision records                       |
