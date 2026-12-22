@@ -10,7 +10,7 @@
 // Usage: node tools/assemble-site.mjs
 import { access, cp, mkdir, readFile, rm, writeFile } from 'node:fs/promises';
 import { join } from 'node:path';
-import { pathToFileURL } from 'node:url';
+import { fileURLToPath, pathToFileURL } from 'node:url';
 
 /** Remotes deployed with the site; folder names match the manifest paths. */
 export const REMOTES = ['mfe-about'];
@@ -28,14 +28,56 @@ function escapeHtml(text) {
 }
 
 /**
+ * Replaces the first match of `pattern` in `html`; throws when there is none,
+ * so a changed template never ships the placeholder silently.
+ * @param {string} html @param {RegExp} pattern @param {(match: string) => string} replace
+ * @param {string} what
+ */
+function replaceRequired(html, pattern, replace, what) {
+  if (!pattern.test(html)) throw new Error(`Entry page has no ${what} to replace`);
+  return html.replace(pattern, replace);
+}
+
+/**
  * Sets <title> and the description meta tag of an HTML page.
  * @param {string} html
  * @param {{ title: string, description: string }} head
  */
 export function withHead(html, head) {
-  return html
-    .replace(/<title>[^<]*<\/title>/, `<title>${escapeHtml(head.title)}</title>`)
-    .replace(/(<meta name="description" content=")[^"]*(")/, `$1${escapeHtml(head.description)}$2`);
+  const titled = replaceRequired(
+    html,
+    /<title>[^<]*<\/title>/,
+    () => `<title>${escapeHtml(head.title)}</title>`,
+    'title',
+  );
+  return replaceRequired(
+    titled,
+    /<meta\b[^>]*\bname="description"[^>]*>/,
+    (tag) => tag.replace(/content="[^"]*"/, `content="${escapeHtml(head.description)}"`),
+    'description meta tag',
+  );
+}
+
+/**
+ * Loads PERSON from content/person.ts. esbuild bundles it (resolving the
+ * tsconfig path aliases) so this works on every Node 22, without relying on
+ * Node's own TypeScript support.
+ */
+export async function loadPerson() {
+  const { build } = await import('esbuild');
+  const result = await build({
+    entryPoints: [fileURLToPath(new URL('../content/person.ts', import.meta.url))],
+    bundle: true,
+    format: 'esm',
+    platform: 'node',
+    write: false,
+    logLevel: 'silent',
+  });
+  const code = result.outputFiles[0].text;
+  const module = await import(
+    `data:text/javascript;base64,${Buffer.from(code).toString('base64')}`
+  );
+  return module.PERSON;
 }
 
 /**
@@ -71,7 +113,7 @@ export async function assembleSite({ dist, output, remotes, routes, head }) {
 }
 
 if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {
-  const { PERSON } = await import('../content/person.ts');
+  const PERSON = await loadPerson();
   const name = `${PERSON.givenName} ${PERSON.familyName}`;
   const head = { title: name, description: `${name}: ${PERSON.role.it}.` };
   await assembleSite({

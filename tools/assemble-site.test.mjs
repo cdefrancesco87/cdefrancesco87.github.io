@@ -4,7 +4,7 @@ import { existsSync, mkdirSync, mkdtempSync, readFileSync, writeFileSync } from 
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { describe, it } from 'node:test';
-import { assembleSite } from './assemble-site.mjs';
+import { assembleSite, loadPerson, withHead } from './assemble-site.mjs';
 
 function fakeDist() {
   const dist = mkdtempSync(join(tmpdir(), 'dist-'));
@@ -78,5 +78,34 @@ describe('assembleSite', () => {
       assembleSite({ ...options(dist), remotes: ['mfe-missing'] }),
       /mfe-missing/,
     );
+  });
+});
+
+describe('withHead', () => {
+  it('fails loudly when the page has no title or description to replace', () => {
+    assert.throws(
+      () => withHead('<html><head></head></html>', { title: 'A', description: 'B' }),
+      /title/,
+    );
+    assert.throws(
+      () => withHead('<title>x</title>', { title: 'A', description: 'B' }),
+      /description/,
+    );
+  });
+
+  it('accepts the description meta tag with any attribute order and spacing', () => {
+    const html = '<title>x</title><meta\n  content="old"\n  name="description">';
+    assert.equal(
+      withHead(html, { title: 'A', description: 'B' }),
+      '<title>A</title><meta\n  content="B"\n  name="description">',
+    );
+  });
+});
+
+describe('loadPerson', () => {
+  it('loads the typed person data, aliases resolved, on any Node 22', async () => {
+    const person = await loadPerson();
+    assert.equal(typeof person.givenName, 'string');
+    assert.equal(typeof person.role.it, 'string');
   });
 });
