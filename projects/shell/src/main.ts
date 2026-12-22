@@ -1,13 +1,18 @@
 import { initFederation } from '@angular-architects/native-federation';
 
-// The app must start even when federation cannot initialise (for example an
-// unreachable manifest): pages that need a remote show their own fallback,
-// and the rest of the site keeps working.
+const MANIFEST_URL = 'federation.manifest.json';
+
+// The shell must start even when the manifest cannot be loaded. Without a
+// manifest, initFederation throws before adding the import map, and Angular
+// itself could not be resolved: a blank page. Falling back to no remotes still
+// registers the shell's own shared packages, so only pages that need a remote
+// degrade, and they show their own fallback.
 async function initFederationSafely(): Promise<void> {
   try {
-    await initFederation('federation.manifest.json');
+    await initFederation(MANIFEST_URL);
   } catch (error: unknown) {
-    console.error('Federation initialisation failed', error);
+    console.error('Federation manifest unavailable, starting without remotes', error);
+    await initFederation({});
   }
 }
 
