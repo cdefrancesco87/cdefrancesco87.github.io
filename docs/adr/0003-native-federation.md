@@ -40,3 +40,8 @@ Option 2, version 21.2.6 (matches Angular 21, see 0001).
   error. The production build fails on any federation warning, and the e2e suite runs on
   the assembled artifact before every deploy.
 - A failed dynamic import stays cached for the life of the page, so "retry" reloads it.
+- A remote gets the shell's copy of each shared package, and the shell shares only what it
+  imports (`ignoreUnusedDeps`). A secondary entry point used only by a remote, such as
+  `@angular/core/rxjs-interop`, would load the remote's own copy, bound to a second Angular
+  core (error NG0203). Lint forbids rxjs-interop in remotes; before adding another Angular
+  secondary entry point to a remote, import it in the shell too or check it at runtime.
