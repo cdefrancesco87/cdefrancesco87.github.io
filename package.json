@@ -3,9 +3,9 @@
   "version": "0.0.0",
   "scripts": {
     "ng": "ng",
-    "start": "ng serve mfe-about & ng serve shell",
-    "build": "ng build shell && ng build mfe-about && node tools/assemble-site.mjs",
-    "test": "ng test core --watch=false --configuration ci && ng test ui --watch=false --configuration ci && ng test shell --watch=false && ng test mfe-about --watch=false",
+    "start": "ng serve mfe-about & ng serve mfe-projects & ng serve shell",
+    "build": "ng build shell && ng build mfe-about && ng build mfe-projects && node tools/assemble-site.mjs",
+    "test": "ng test core --watch=false --configuration ci && ng test ui --watch=false --configuration ci && ng test shell --watch=false && ng test mfe-about --watch=false && ng test mfe-projects --watch=false",
     "test:tools": "node --test tools/*.test.mjs",
     "lint": "eslint .",
     "format": "prettier --write .",
