@@ -8,6 +8,9 @@ const BLOCKING_IMPACTS = new Set(['serious', 'critical']);
 const PAGES = [
   { path: '/', heading: 'Claudio De Francesco' },
   { path: '/about', heading: 'Chi sono' },
+  { path: '/projects', heading: 'Progetti' },
+  { path: '/projects/portfolio', heading: 'Questo portfolio' },
+  { path: '/projects/no-such-project', heading: 'Progetto non trovato' },
   { path: '/does-not-exist', heading: 'Pagina non trovata' },
 ];
 
