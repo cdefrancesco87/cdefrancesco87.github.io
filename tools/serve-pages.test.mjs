@@ -14,6 +14,8 @@ writeFileSync(join(root, 'index.html'), 'home');
 writeFileSync(join(root, '404.html'), 'not found page');
 mkdirSync(join(root, 'mfe-about'));
 writeFileSync(join(root, 'mfe-about', 'remoteEntry.json'), '{}');
+mkdirSync(join(root, 'about'));
+writeFileSync(join(root, 'about', 'index.html'), 'about');
 
 /** @type {import('node:http').Server} */
 let server;
@@ -38,6 +40,12 @@ describe('serve-pages', () => {
     const response = await fetch(`${base}/mfe-about/remoteEntry.json`);
     assert.equal(response.status, 200);
     assert.match(response.headers.get('content-type') ?? '', /application\/json/);
+  });
+
+  it('redirects a folder without trailing slash, like GitHub Pages', async () => {
+    const response = await fetch(`${base}/about`, { redirect: 'manual' });
+    assert.equal(response.status, 301);
+    assert.equal(response.headers.get('location'), '/about/');
   });
 
   it('answers unknown paths with 404.html and status 404', async () => {
