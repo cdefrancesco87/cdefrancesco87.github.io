@@ -5,7 +5,7 @@ Remote application for `/blog` (list) and `/blog/:slug` (article). Exposes only 
 
 - `src/app/articles/`: the article model, Contentful mapping and validation (shared with
   `tools/refresh-blog-snapshot.mjs`), the `ArticleSource` interface and the snapshot source.
-- `snapshot/articles.json` and `snapshot/covers/`: the snapshot deployed with the site, written
+- `snapshot/articles.json` and `snapshot/images/` (covers and body images): the snapshot deployed with the site, written
   only by the refresh script. Do not edit by hand.
 - An article opens in its slug's language; switching language moves to the translated slug,
   or labels the article "only available in Italian". An unknown slug shows "not found".

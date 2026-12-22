@@ -10,7 +10,7 @@ export function contentfulResponse(overrides: { items?: unknown[]; assets?: unkn
     skip: 0,
     limit: 5,
     items: overrides.items ?? [olderArticle(), newerArticle()],
-    includes: { Asset: overrides.assets ?? [coverAsset()] },
+    includes: { Asset: overrides.assets ?? [coverAsset(), figureAsset()] },
   };
 }
 
@@ -25,6 +25,23 @@ export function coverAsset() {
           url: '//images.ctfassets.net/space/cover-1/hash/chart.png',
           contentType: 'image/png',
           details: { image: { width: 1600, height: 900 } },
+        },
+      },
+    },
+  };
+}
+
+/** An image embedded in the English body of {@link newerArticle}. */
+export function figureAsset() {
+  return {
+    sys: { id: 'figure-1', type: 'Asset' },
+    fields: {
+      title: { it: 'Schema' },
+      file: {
+        it: {
+          url: '//images.ctfassets.net/space/figure-1/hash/diagram.jpg',
+          contentType: 'image/jpeg',
+          details: { image: { width: 800, height: 600 } },
         },
       },
     },
@@ -53,7 +70,11 @@ export function newerArticle() {
       excerpt: { it: 'Come usare i segnali.', en: 'How to use signals.' },
       body: {
         it: document(paragraph('Testo italiano.')),
-        en: document(paragraph('English text.')),
+        en: document(paragraph('English text.'), {
+          nodeType: 'embedded-asset-block',
+          data: { target: { sys: { type: 'Link', linkType: 'Asset', id: 'figure-1' } } },
+          content: [],
+        }),
       },
       cover: { it: { sys: { type: 'Link', linkType: 'Asset', id: 'cover-1' } } },
       tags: { it: ['angular', 'signals'] },

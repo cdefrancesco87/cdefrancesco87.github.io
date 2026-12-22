@@ -430,8 +430,8 @@
               },
               {
                 "glob": "**/*",
-                "input": "projects/mfe-blog/snapshot/covers",
-                "output": "snapshot-covers",
+                "input": "projects/mfe-blog/snapshot/images",
+                "output": "snapshot-images",
                 "ignore": [".gitkeep"]
               }
             ],

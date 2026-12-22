@@ -33,10 +33,10 @@ function fakeFetch({ api = fixture.contentfulResponse(), status = 200, image = 2
 
 function folder(previous) {
   const dir = mkdtempSync(join(tmpdir(), 'snapshot-'));
-  mkdirSync(join(dir, 'covers'));
+  mkdirSync(join(dir, 'images'));
   if (previous) {
     writeFileSync(join(dir, 'articles.json'), JSON.stringify(previous));
-    writeFileSync(join(dir, 'covers', 'old-article.jpg'), 'old');
+    writeFileSync(join(dir, 'images', 'old-article.jpg'), 'old');
   }
   return dir;
 }
@@ -67,7 +67,7 @@ describe('refreshSnapshot', () => {
     assert.equal(calls[0].init.headers.Authorization, 'Bearer delivery-token');
   });
 
-  it('writes the mapped articles with their date, and saves covers next to them', async () => {
+  it('writes the mapped articles with their date, and saves every image next to them', async () => {
     const dir = folder();
     const { fetch, calls } = fakeFetch();
     await refreshSnapshot(options(dir, fetch));
@@ -78,17 +78,21 @@ describe('refreshSnapshot', () => {
       snapshot.articles.map((article) => article.id),
       ['entry-2', 'entry-1'],
     );
-    assert.equal(snapshot.articles[0].cover.url, 'snapshot-covers/entry-2.png');
-    assert.equal(snapshot.articles[0].cover.alt.en, 'Release chart');
-    assert.deepEqual(readFileSync(join(dir, 'covers', 'entry-2.png')), IMAGE);
+    const [newer] = snapshot.articles;
+    assert.equal(newer.cover.url, 'snapshot-images/entry-2-1.png');
+    assert.equal(newer.cover.alt.en, 'Release chart');
+    const figure = newer.versions.en.body.find((block) => block.kind === 'image');
+    assert.equal(figure.src, 'snapshot-images/entry-2-2.jpg');
+    assert.deepEqual(readFileSync(join(dir, 'images', 'entry-2-1.png')), IMAGE);
+    assert.deepEqual(readFileSync(join(dir, 'images', 'entry-2-2.jpg')), IMAGE);
     assert.ok(calls.some((call) => call.url.endsWith('chart.png?w=1200')));
   });
 
-  it('replaces the previous snapshot entirely, deleting covers no longer used', async () => {
+  it('replaces the previous snapshot entirely, deleting images no longer used', async () => {
     const dir = folder({ savedAt: '2026-01-01T00:00:00Z', articles: [{ id: 'old-article' }] });
     await refreshSnapshot(options(dir, fakeFetch().fetch));
 
-    assert.deepEqual(readdirSync(join(dir, 'covers')).sort(), ['entry-2.png']);
+    assert.deepEqual(readdirSync(join(dir, 'images')).sort(), ['entry-2-1.png', 'entry-2-2.jpg']);
   });
 
   it('saves fewer articles when fewer exist', async () => {
@@ -121,7 +125,7 @@ describe('refreshSnapshot', () => {
       const dir = folder(previous);
       await assert.rejects(refreshSnapshot(options(dir, failing.fetch)));
       assert.deepEqual(readSnapshot(dir), previous);
-      assert.ok(existsSync(join(dir, 'covers', 'old-article.jpg')));
+      assert.ok(existsSync(join(dir, 'images', 'old-article.jpg')));
     }
   });
 });
