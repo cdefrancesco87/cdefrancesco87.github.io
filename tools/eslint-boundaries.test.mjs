@@ -38,6 +38,9 @@ const allowed = [
   ['projects/core/src/lib/i18n.ts', "import { inject } from '@angular/core';"],
   ['projects/shell/src/app/app.ts', "import { Router } from '@angular/router';"],
   ['projects/ui/src/lib/card.ts', "import { x } from '../core-helpers';"],
+  ['projects/shell/src/app/app.ts', "import { x } from './shell/layout';"],
+  ['projects/ui/src/lib/card.ts', "import { x } from './core/src/x';"],
+  ['projects/mfe-about/src/app/page.ts', "import { x } from './mfe-widgets/x';"],
 ];
 
 describe('import boundaries', () => {
