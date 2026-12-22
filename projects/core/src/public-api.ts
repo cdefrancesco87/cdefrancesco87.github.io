@@ -1,5 +1,4 @@
 /*
- * Public API Surface of core
+ * Public API of @portfolio/core.
  */
-
-export * from './lib/core';
+export {};
