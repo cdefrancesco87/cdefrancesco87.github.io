@@ -33,3 +33,22 @@ export function fullName(person: Pick<Person, 'givenName' | 'familyName'>): stri
 export function emailHref(email: string): string {
   return `mailto:${email}`;
 }
+
+/** A contact link: label, target and whether it leaves the site. */
+export interface ContactLink {
+  readonly label: string;
+  readonly href: string;
+  readonly external?: boolean;
+}
+
+/** Public email first, then profiles, ready for a list of links. */
+export function contactLinks(person: Pick<Person, 'email' | 'profiles'>): ContactLink[] {
+  return [
+    { label: person.email, href: emailHref(person.email) },
+    ...person.profiles.map((profile) => ({
+      label: profile.label,
+      href: profile.url,
+      external: true,
+    })),
+  ];
+}
