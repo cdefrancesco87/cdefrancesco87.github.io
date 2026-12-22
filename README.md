@@ -3,9 +3,9 @@
 Personal portfolio built with Angular 21 micro frontends (Native Federation), PrimeNG and
 Tailwind CSS, published on GitHub Pages at <https://cdefrancesco87.github.io>.
 
-> Work in progress. Live: shell, the about and projects remotes, theme and language
-> switch. Blog (Contentful), share pages and the open-to-work badge follow, one
-> milestone at a time.
+> Work in progress. Live: shell, the about, projects and blog remotes (blog from a
+> snapshot), theme and language switch. Live Contentful with fallback, share pages and the
+> open-to-work badge follow, one milestone at a time.
 
 ## Architecture
 
@@ -15,17 +15,22 @@ flowchart LR
     Shell["shell (host)<br/>layout · navigation · home · 404"]
     About["mfe-about (remote)<br/>/about"]
     Projects["mfe-projects (remote)<br/>/projects, /projects/:slug"]
+    Blog["mfe-blog (remote)<br/>/blog, /blog/:slug"]
   end
   Manifest[["federation.manifest.json"]]
   Shell -- reads --> Manifest
   Shell -- "loads ./routes at runtime" --> About
   Shell -- "loads ./routes at runtime" --> Projects
+  Shell -- "loads ./routes at runtime" --> Blog
   Shell --> UI["@portfolio/ui<br/>atoms · molecules · templates · PrimeNG preset"]
   Shell --> Core["@portfolio/core<br/>theme · language · route contracts"]
   About --> UI
   About --> Core
   Projects --> UI
   Projects --> Core
+  Blog --> UI
+  Blog --> Core
+  Blog -. snapshot .-> Snapshot[["snapshot/articles.json"]]
   UI --> Tokens["design-tokens<br/>CSS variables, light/dark"]
 ```
 
@@ -42,7 +47,7 @@ Requires Node 22 (see `.nvmrc`) and pnpm (version pinned in `package.json`).
 
 ```sh
 pnpm install   # also installs the git hooks
-pnpm start     # dev: shell on :4200, mfe-about on :4201, mfe-projects on :4202 (proxied)
+pnpm start     # dev: shell on :4200, mfe-about on :4201, mfe-projects :4202, mfe-blog :4203 (proxied)
 pnpm build     # build every app and assemble dist/site (the Pages artifact)
 pnpm preview   # serve dist/site like GitHub Pages on :4300
 pnpm e2e       # Playwright + axe on dist/site
@@ -62,6 +67,21 @@ the e2e suite on it, and deploys with the official Pages actions. The artifact c
 - `<route>/index.html` for each static route (about, projects and every project slug),
   so deep links and refresh answer 200, while an unknown project answers 404;
 - `.nojekyll`.
+
+## Blog content (Contentful)
+
+The `article` model is code: `contentful/migrations/0001-create-article.cjs`, run locally with a
+management token that never enters the repo (see `contentful/README.md`). The site and the
+snapshot script use only the read-only Content Delivery API token, which is public by design.
+
+| Name                        | Kind                | Used by                                  |
+| --------------------------- | ------------------- | ---------------------------------------- |
+| `CONTENTFUL_SPACE_ID`       | repository variable | snapshot refresh (and the live blog, M5) |
+| `CONTENTFUL_DELIVERY_TOKEN` | repository secret   | snapshot refresh (and the live blog, M5) |
+
+The snapshot (`projects/mfe-blog/snapshot/`) holds up to the 5 latest articles and is
+replaced by `node tools/refresh-blog-snapshot.mjs`; it refuses to replace a non-empty
+snapshot with zero articles unless run with `--allow-empty`.
 
 ## Adding a remote
 
