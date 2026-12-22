@@ -1,6 +1,7 @@
 # Labels each pull request from its title, which follows the commit rule
-# `type(scope): summary`: `feat(fe): ...` gets "type: feat" and "scope: fe".
-# Labels from an earlier title are removed, so they always match the title.
+# `type(scope): summary`. Type and scope become plain, descriptive labels:
+# `feat(fe): ...` gets "feature" and "frontend". Labels this workflow manages
+# that no longer match the title are removed, so they always reflect it.
 #
 # Uses pull_request, not pull_request_target: GitHub blocks the latter on
 # public repositories by default, and it is not needed. For PRs opened from
@@ -24,27 +25,41 @@ jobs:
       - uses: actions/github-script@v9
         with:
           script: |
-            const COLORS = { type: '1d76db', scope: '5319e7' };
+            // Keep in step with TYPES and SCOPES in commitlint.config.mjs.
+            const TYPE_LABELS = {
+              feat: 'feature', fix: 'bug fix', chore: 'chore', refactor: 'refactoring',
+              docs: 'documentation', test: 'tests', perf: 'performance', style: 'style',
+              build: 'build', ci: 'continuous integration', revert: 'revert',
+            };
+            const SCOPE_LABELS = {
+              fe: 'frontend', be: 'backend', ops: 'operations', ci: 'continuous integration',
+              deps: 'dependencies', docs: 'documentation',
+            };
+            const MANAGED = new Set([...Object.values(TYPE_LABELS), ...Object.values(SCOPE_LABELS)]);
+            const COLOR = 'ededed';
+
             const pr = context.payload.pull_request;
             const match = /^(\w+)\(([\w-]+)\)!?: /.exec(pr.title);
-            if (!match) {
+            const wanted = match
+              ? [...new Set([TYPE_LABELS[match[1]], SCOPE_LABELS[match[2]]].filter(Boolean))]
+              : [];
+            if (wanted.length === 0) {
               core.info(`Title "${pr.title}" does not follow the commit rule; no labels.`);
-              return;
             }
-            const wanted = [`type: ${match[1]}`, `scope: ${match[2]}`];
             const issue = { owner: context.repo.owner, repo: context.repo.repo, issue_number: pr.number };
 
             for (const name of wanted) {
-              const kind = name.split(':')[0];
               await github.rest.issues
-                .createLabel({ owner: issue.owner, repo: issue.repo, name, color: COLORS[kind] })
+                .createLabel({ owner: issue.owner, repo: issue.repo, name, color: COLOR })
                 .catch((error) => { if (error.status !== 422) throw error; }); // 422: already exists
             }
 
             const stale = pr.labels
               .map((label) => label.name)
-              .filter((name) => /^(type|scope): /.test(name) && !wanted.includes(name));
+              .filter((name) => MANAGED.has(name) && !wanted.includes(name));
             for (const name of stale) {
               await github.rest.issues.removeLabel({ ...issue, name });
             }
-            await github.rest.issues.addLabels({ ...issue, labels: wanted });
+            if (wanted.length > 0) {
+              await github.rest.issues.addLabels({ ...issue, labels: wanted });
+            }
