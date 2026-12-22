@@ -1,0 +1,56 @@
+# Builds the site, checks the assembled artifact end to end (served the way
+# GitHub Pages serves it), and deploys it with the official Pages actions.
+# Runs on every push to main; refresh.yml will also call it after committing
+# new content, because a push made with GITHUB_TOKEN triggers no workflow.
+name: Deploy to GitHub Pages
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+  workflow_call:
+
+permissions:
+  contents: read
+
+# One deployment at a time; a queued run is never cancelled, so the latest
+# state of main always ends up deployed.
+concurrency:
+  group: pages
+  cancel-in-progress: false
+
+jobs:
+  build:
+    name: Build and verify
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: pnpm/action-setup@v6
+      - uses: actions/setup-node@v7
+        with:
+          node-version-file: .nvmrc
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - name: Build and assemble the site
+        run: pnpm build
+      - run: pnpm exec playwright install --with-deps chromium
+      - name: End-to-end tests on the assembled artifact
+        run: pnpm e2e
+      - uses: actions/configure-pages@v6
+      - uses: actions/upload-pages-artifact@v5
+        with:
+          path: dist/site
+
+  deploy:
+    name: Deploy
+    needs: build
+    runs-on: ubuntu-latest
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - id: deployment
+        uses: actions/deploy-pages@v5
