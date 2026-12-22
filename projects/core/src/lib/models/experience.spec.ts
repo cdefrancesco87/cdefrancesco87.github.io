@@ -1,4 +1,4 @@
-import { formatPeriod, formatYearMonth } from './experience';
+import { formatDay, formatPeriod, formatYearMonth } from './experience';
 
 describe('experience periods', () => {
   it('formats a year and month as a short capitalised month, per language', () => {
@@ -17,5 +17,10 @@ describe('experience periods', () => {
   it('says the role is ongoing when there is no end', () => {
     expect(formatPeriod({ start: '2026-09' }, 'it')).toBe('Set 2026 – Presente');
     expect(formatPeriod({ start: '2026-09' }, 'en')).toBe('Sep 2026 – Present');
+  });
+
+  it('formats a day in full, per language', () => {
+    expect(formatDay('2026-12-10', 'it')).toBe('10 dicembre 2026');
+    expect(formatDay('2026-12-10', 'en')).toBe('10 December 2026');
   });
 });

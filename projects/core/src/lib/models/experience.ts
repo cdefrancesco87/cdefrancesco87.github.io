@@ -40,3 +40,13 @@ export function formatPeriod(period: Period, language: Language): string {
   const end = period.end ? formatYearMonth(period.end, language) : ONGOING[language];
   return `${formatYearMonth(period.start, language)} – ${end}`;
 }
+
+/** "2026-12-10" → "10 dicembre 2026" (it) / "10 December 2026" (en). */
+export function formatDay(date: string, language: Language): string {
+  return new Intl.DateTimeFormat(language === 'en' ? 'en-GB' : 'it', {
+    day: 'numeric',
+    month: 'long',
+    year: 'numeric',
+    timeZone: 'UTC',
+  }).format(new Date(`${date.slice(0, 10)}T00:00:00Z`));
+}
