@@ -18,7 +18,10 @@ export default tseslint.config(
       ...angular.configs.tsRecommended,
     ],
     languageOptions: {
-      parserOptions: { projectService: true, tsconfigRootDir: import.meta.dirname },
+      parserOptions: {
+        projectService: { allowDefaultProject: ['playwright.config.ts'] },
+        tsconfigRootDir: import.meta.dirname,
+      },
     },
     processor: angular.processInlineTemplates,
     rules: {

@@ -1,0 +1,10 @@
+{
+  "path": ["projects", "scripts", "tools", "e2e"],
+  "pattern": "**/*.{ts,html,css,mjs,sh}",
+  "ignore": ["**/node_modules/**", "**/dist/**", "**/*.spec.ts", "tools/*.test.mjs"],
+  "minTokens": 50,
+  "threshold": 1,
+  "reporters": ["console"],
+  "gitignore": true,
+  "exitCode": 1
+}
