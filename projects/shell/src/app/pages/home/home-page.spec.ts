@@ -25,9 +25,10 @@ describe('HomePage', () => {
   it('links each index entry to its section', async () => {
     const { host } = await render();
 
-    const link = host.querySelector('nav a');
-    expect(link?.getAttribute('href')).toBe('/about');
-    expect(link?.textContent).toContain('Chi sono');
+    const links = [...host.querySelectorAll('nav a')];
+    expect(links.map((link) => link.getAttribute('href'))).toEqual(['/about', '/projects']);
+    expect(links[0]?.textContent).toContain('Chi sono');
+    expect(links[1]?.textContent).toContain('Progetti');
   });
 
   it('follows the language switch', async () => {

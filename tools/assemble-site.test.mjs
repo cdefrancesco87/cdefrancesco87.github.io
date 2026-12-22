@@ -4,7 +4,7 @@ import { existsSync, mkdirSync, mkdtempSync, readFileSync, writeFileSync } from 
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { describe, it } from 'node:test';
-import { assembleSite, loadPerson, withHead } from './assemble-site.mjs';
+import { assembleSite, loadContent, staticRoutes, withHead } from './assemble-site.mjs';
 
 function fakeDist() {
   const dist = mkdtempSync(join(tmpdir(), 'dist-'));
@@ -102,10 +102,21 @@ describe('withHead', () => {
   });
 });
 
-describe('loadPerson', () => {
-  it('loads the typed person data, aliases resolved, on any Node 22', async () => {
-    const person = await loadPerson();
-    assert.equal(typeof person.givenName, 'string');
-    assert.equal(typeof person.role.it, 'string');
+describe('loadContent', () => {
+  it('loads the typed content, aliases resolved, on any Node 22', async () => {
+    const { PERSON, PROJECT_SLUGS } = await loadContent();
+    assert.equal(typeof PERSON.givenName, 'string');
+    assert.ok(PROJECT_SLUGS.length > 0);
+  });
+});
+
+describe('staticRoutes', () => {
+  it('gives about, the project list and every known project its own page', () => {
+    assert.deepEqual(staticRoutes(['first', 'second']), [
+      'about',
+      'projects',
+      'projects/first',
+      'projects/second',
+    ]);
   });
 });
