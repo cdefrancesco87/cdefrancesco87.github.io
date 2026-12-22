@@ -11,3 +11,5 @@ export * from './lib/molecules/link-list/link-list';
 export * from './lib/organisms/timeline-entry/timeline-entry';
 export * from './lib/molecules/link-card/link-card';
 export * from './lib/theme/provide-portfolio-theme';
+export * from './lib/organisms/rich-text/rich-text';
+export * from './lib/organisms/rich-text/rich-text-nodes';

@@ -1,0 +1,108 @@
+<div class="flex max-w-prose flex-col gap-5 leading-relaxed">
+  <ng-container *ngTemplateOutlet="blockList; context: { $implicit: blocks() }" />
+</div>
+
+<ng-template #blockList let-blocks>
+  @for (block of blocks; track $index) {
+    @switch (block.kind) {
+      @case ('paragraph') {
+        <p>
+          <ng-container *ngTemplateOutlet="inlineList; context: { $implicit: block.inlines }" />
+        </p>
+      }
+      @case ('heading') {
+        @if (block.level === 2) {
+          <h2 class="mt-4 text-2xl font-semibold tracking-tight">
+            <ng-container *ngTemplateOutlet="inlineList; context: { $implicit: block.inlines }" />
+          </h2>
+        } @else {
+          <h3 class="mt-2 text-xl font-semibold">
+            <ng-container *ngTemplateOutlet="inlineList; context: { $implicit: block.inlines }" />
+          </h3>
+        }
+      }
+      @case ('list') {
+        @if (block.ordered) {
+          <ol class="flex list-decimal flex-col gap-2 pl-6">
+            @for (item of block.items; track $index) {
+              <li><ng-container *ngTemplateOutlet="blockList; context: { $implicit: item }" /></li>
+            }
+          </ol>
+        } @else {
+          <ul class="flex list-disc flex-col gap-2 pl-6">
+            @for (item of block.items; track $index) {
+              <li><ng-container *ngTemplateOutlet="blockList; context: { $implicit: item }" /></li>
+            }
+          </ul>
+        }
+      }
+      @case ('quote') {
+        <blockquote class="flex flex-col gap-3 border-l-2 border-accent pl-4 text-text-muted">
+          <ng-container *ngTemplateOutlet="blockList; context: { $implicit: block.blocks }" />
+        </blockquote>
+      }
+      @case ('rule') {
+        <hr class="border-border" />
+      }
+      @case ('image') {
+        <figure>
+          <img
+            [src]="block.src"
+            [alt]="block.alt"
+            [attr.width]="block.width"
+            [attr.height]="block.height"
+            loading="lazy"
+            decoding="async"
+            class="h-auto w-full rounded-md border border-border"
+          />
+        </figure>
+      }
+    }
+  }
+</ng-template>
+
+<ng-template #inlineList let-inlines>
+  @for (inline of inlines; track $index) {
+    @if (inline.kind === 'link') {
+      <a
+        [href]="inline.href"
+        target="_blank"
+        rel="noopener noreferrer"
+        class="text-accent underline underline-offset-4"
+        ><ng-container *ngTemplateOutlet="spanList; context: { $implicit: inline.spans }" /><span
+          class="sr-only"
+        >
+          ({{ newTabLabel() }})</span
+        ></a
+      >
+    } @else {
+      <ng-container *ngTemplateOutlet="spanList; context: { $implicit: [inline] }" />
+    }
+  }
+</ng-template>
+
+<ng-template #spanList let-spans>
+  @for (span of spans; track $index) {
+    @if (span.bold) {
+      <strong><ng-container *ngTemplateOutlet="italicSpan; context: { $implicit: span }" /></strong>
+    } @else {
+      <ng-container *ngTemplateOutlet="italicSpan; context: { $implicit: span }" />
+    }
+  }
+</ng-template>
+
+<ng-template #italicSpan let-span>
+  @if (span.italic) {
+    <em><ng-container *ngTemplateOutlet="codeSpan; context: { $implicit: span }" /></em>
+  } @else {
+    <ng-container *ngTemplateOutlet="codeSpan; context: { $implicit: span }" />
+  }
+</ng-template>
+
+<ng-template #codeSpan let-span>
+  @if (span.code) {
+    <code class="rounded-sm bg-surface-raised px-1 font-mono text-[0.9em]">{{ span.text }}</code>
+  } @else {
+    <ng-container>{{ span.text }}</ng-container>
+  }
+</ng-template>
