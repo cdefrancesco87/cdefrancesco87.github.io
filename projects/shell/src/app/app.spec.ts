@@ -1,15 +1,62 @@
 import { TestBed } from '@angular/core/testing';
 import { provideRouter } from '@angular/router';
+import { LanguageService, ThemeService } from '@portfolio/core';
 import { App } from './app';
 
-describe('App', () => {
-  it('renders the page content inside a single main landmark', async () => {
-    TestBed.configureTestingModule({ imports: [App], providers: [provideRouter([])] });
-    const fixture = TestBed.createComponent(App);
-    await fixture.whenStable();
+async function renderApp() {
+  vi.stubGlobal('matchMedia', () => ({
+    matches: false,
+    addEventListener: () => undefined,
+    removeEventListener: () => undefined,
+  }));
+  TestBed.configureTestingModule({ imports: [App], providers: [provideRouter([])] });
+  const fixture = TestBed.createComponent(App);
+  await fixture.whenStable();
+  const host = fixture.nativeElement as HTMLElement;
+  const toggle = (name: string) =>
+    [...host.querySelectorAll<HTMLElement>('[role="button"]')].find(
+      (element) => element.textContent.trim() === name,
+    );
+  return { fixture, host, toggle };
+}
 
-    const host = fixture.nativeElement as HTMLElement;
+describe('App', () => {
+  beforeEach(() => {
+    localStorage.clear();
+  });
+  afterEach(() => {
+    vi.unstubAllGlobals();
+  });
+
+  it('renders header navigation, main content and footer', async () => {
+    const { host } = await renderApp();
+
+    const navigation = host.querySelector('header nav[aria-label="Navigazione principale"]');
+    const links = [...(navigation?.querySelectorAll('a') ?? [])].map((link) =>
+      link.textContent.trim(),
+    );
+    expect(links).toEqual(['Home', 'Chi sono']);
     expect(host.querySelectorAll('main')).toHaveLength(1);
     expect(host.querySelector('main router-outlet')).not.toBeNull();
+    expect(host.querySelector('footer')).not.toBeNull();
+  });
+
+  it('switches the interface language from the language switch', async () => {
+    const { fixture, host, toggle } = await renderApp();
+
+    toggle('EN')?.click();
+    await fixture.whenStable();
+
+    expect(TestBed.inject(LanguageService).language()).toBe('en');
+    expect(host.querySelector('header nav')?.getAttribute('aria-label')).toBe('Main navigation');
+  });
+
+  it('switches the theme from the theme switch', async () => {
+    const { fixture, toggle } = await renderApp();
+
+    toggle('Scuro')?.click();
+    await fixture.whenStable();
+
+    expect(TestBed.inject(ThemeService).theme()).toBe('dark');
   });
 });

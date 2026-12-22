@@ -52,6 +52,10 @@
               {
                 "glob": "**/*",
                 "input": "projects/shell/public"
+              },
+              {
+                "glob": "apply-saved-preferences.js",
+                "input": "design-tokens"
               }
             ],
             "styles": ["projects/ui/styles/site.css"],
@@ -144,6 +148,10 @@
               {
                 "glob": "**/*",
                 "input": "projects/mfe-about/public"
+              },
+              {
+                "glob": "apply-saved-preferences.js",
+                "input": "design-tokens"
               }
             ],
             "styles": ["projects/ui/styles/site.css"],

@@ -1,3 +1,41 @@
-<main id="main">
+<ui-site-layout [skipLinkLabel]="texts.skipLink[language()]">
+  <div siteHeader class="flex flex-wrap items-center justify-between gap-4">
+    <nav [attr.aria-label]="texts.mainNavigation[language()]" class="flex items-center gap-6">
+      <a
+        routerLink="/"
+        routerLinkActive="text-accent"
+        [routerLinkActiveOptions]="{ exact: true }"
+        ariaCurrentWhenActive="page"
+        class="font-medium hover:text-accent"
+      >
+        {{ texts.home[language()] }}
+      </a>
+      <a
+        routerLink="/about"
+        routerLinkActive="text-accent"
+        ariaCurrentWhenActive="page"
+        class="font-medium hover:text-accent"
+      >
+        {{ texts.about[language()] }}
+      </a>
+    </nav>
+    <div class="flex flex-wrap items-center gap-3">
+      <ui-choice-switch
+        [label]="texts.language[language()]"
+        [options]="languageOptions"
+        [value]="language()"
+        (valueChange)="chooseLanguage($event)"
+      />
+      <ui-choice-switch
+        [label]="texts.theme[language()]"
+        [options]="themeOptions()"
+        [value]="themePreference()"
+        (valueChange)="chooseTheme($event)"
+      />
+    </div>
+  </div>
+
   <router-outlet />
-</main>
+
+  <p siteFooter>Claudio De Francesco</p>
+</ui-site-layout>
