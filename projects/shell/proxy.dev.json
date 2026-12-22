@@ -12,5 +12,12 @@
       "^/mfe-projects": ""
     },
     "secure": false
+  },
+  "/mfe-blog": {
+    "target": "http://localhost:4203",
+    "pathRewrite": {
+      "^/mfe-blog": ""
+    },
+    "secure": false
   }
 }

@@ -10,19 +10,36 @@
 // Usage: node tools/assemble-site.mjs
 import { access, cp, mkdir, readFile, rm, writeFile } from 'node:fs/promises';
 import { join } from 'node:path';
-import { fileURLToPath, pathToFileURL } from 'node:url';
+import { pathToFileURL } from 'node:url';
+import { importTypeScript } from './import-typescript.mjs';
 
 /** Remotes deployed with the site; folder names match the manifest paths. */
-export const REMOTES = ['mfe-about', 'mfe-projects'];
+export const REMOTES = ['mfe-about', 'mfe-projects', 'mfe-blog'];
 
 /**
  * Routes that get their own index.html, so deep links answer 200 on GitHub
- * Pages: about, the project list and each known project. Any other path,
- * an unknown project included, falls through to 404.html.
- * @param {readonly string[]} projectSlugs
+ * Pages: about, projects, the blog, each known project and each article in
+ * the snapshot. Any other path falls through to 404.html.
+ * @param {{ projectSlugs: readonly string[], articleSlugs: readonly string[] }} slugs
  */
-export function staticRoutes(projectSlugs) {
-  return ['about', 'projects', ...projectSlugs.map((slug) => `projects/${slug}`)];
+export function staticRoutes({ projectSlugs, articleSlugs }) {
+  return [
+    'about',
+    'projects',
+    ...projectSlugs.map((slug) => `projects/${slug}`),
+    'blog',
+    ...articleSlugs.map((slug) => `blog/${slug}`),
+  ];
+}
+
+/**
+ * Slugs, in every language, of the articles in the blog snapshot.
+ * @param {{ articles: { versions: Record<string, { slug: string }> }[] }} snapshot
+ */
+export function snapshotArticleSlugs(snapshot) {
+  return snapshot.articles.flatMap((article) =>
+    Object.values(article.versions).map((version) => version.slug),
+  );
 }
 
 /** @param {string} text */
@@ -65,26 +82,9 @@ export function withHead(html, head) {
   );
 }
 
-/**
- * Loads the site content (content/index.ts). esbuild bundles it (resolving the
- * tsconfig path aliases) so this works on every Node 22, without relying on
- * Node's own TypeScript support.
- */
-export async function loadContent() {
-  const { build } = await import('esbuild');
-  const result = await build({
-    entryPoints: [fileURLToPath(new URL('../content/index.ts', import.meta.url))],
-    bundle: true,
-    format: 'esm',
-    platform: 'node',
-    write: false,
-    logLevel: 'silent',
-  });
-  const code = result.outputFiles[0].text;
-  const module = await import(
-    `data:text/javascript;base64,${Buffer.from(code).toString('base64')}`
-  );
-  return module;
+/** Loads the site content (content/index.ts) with the workspace's own types and aliases. */
+export function loadContent() {
+  return importTypeScript(new URL('../content/index.ts', import.meta.url));
 }
 
 /**
@@ -127,7 +127,12 @@ if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) 
     dist: 'dist',
     output: 'dist/site',
     remotes: REMOTES,
-    routes: staticRoutes(PROJECT_SLUGS),
+    routes: staticRoutes({
+      projectSlugs: PROJECT_SLUGS,
+      articleSlugs: snapshotArticleSlugs(
+        JSON.parse(await readFile('projects/mfe-blog/snapshot/articles.json', 'utf8')),
+      ),
+    }),
     head,
   });
   console.log('Site assembled in dist/site');

@@ -11,6 +11,7 @@ export const routes: Routes = [
   { path: '', loadComponent: () => import('./pages/home/home-page').then((m) => m.HomePage) },
   { path: 'about', loadChildren: () => loadRemoteRoutes('mfeAbout') },
   { path: 'projects', loadChildren: () => loadRemoteRoutes('mfeProjects') },
+  { path: 'blog', loadChildren: () => loadRemoteRoutes('mfeBlog') },
   {
     path: '**',
     component: NotFoundPage,

@@ -26,7 +26,11 @@ describe('HomePage', () => {
     const { host } = await render();
 
     const links = [...host.querySelectorAll('nav a')];
-    expect(links.map((link) => link.getAttribute('href'))).toEqual(['/about', '/projects']);
+    expect(links.map((link) => link.getAttribute('href'))).toEqual([
+      '/about',
+      '/projects',
+      '/blog',
+    ]);
     expect(links[0]?.textContent).toContain('Chi sono');
     expect(links[1]?.textContent).toContain('Progetti');
   });
