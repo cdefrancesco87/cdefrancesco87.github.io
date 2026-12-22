@@ -8,14 +8,14 @@ import {
 } from '@angular/core';
 import { ActivatedRoute, RouterLink } from '@angular/router';
 import { LanguageService } from '@portfolio/core';
-import { LinkList, SectionHeading, TagList } from '@portfolio/ui';
+import { LinkList, SectionHeading, TagList, PageIntro } from '@portfolio/ui';
 import { PROJECTS_TEXTS } from '../../data/projects-texts';
 import { findProject, projectView } from '../project-view';
 
 /** /projects/:slug: one project, or "not found" with a way back to the list. */
 @Component({
   selector: 'projects-detail-page',
-  imports: [RouterLink, SectionHeading, TagList, LinkList],
+  imports: [PageIntro, RouterLink, SectionHeading, TagList, LinkList],
   templateUrl: './project-detail-page.html',
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
