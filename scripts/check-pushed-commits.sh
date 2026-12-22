@@ -11,14 +11,19 @@ while read -r _local_ref local_sha _remote_ref remote_sha; do
   # Deleting a remote branch pushes no commits.
   [[ "$local_sha" == "$ZERO" ]] && continue
 
-  if [[ "$remote_sha" == "$ZERO" ]]; then
-    # New branch: check the commits that no remote branch contains yet.
+  if [[ "$remote_sha" == "$ZERO" ]] || ! git cat-file -e "$remote_sha^{commit}" 2>/dev/null; then
+    # New branch, or a remote tip we never fetched (e.g. before a force-push):
+    # check every commit that no known remote branch contains yet.
     range=("$local_sha" --not --remotes)
   else
     range=("$remote_sha..$local_sha")
   fi
 
-  for commit in $(git rev-list "${range[@]}"); do
+  # Listed first, so a git error stops the push instead of silently
+  # checking nothing (errors inside a for-loop list do not trigger set -e).
+  commits=$(git rev-list "${range[@]}") || exit 1
+
+  for commit in $commits; do
     if ! git log -1 --format=%B "$commit" | pnpm exec commitlint --quiet; then
       echo "Commit $(git log -1 --format='%h %s' "$commit") breaks the commit rule." >&2
       failed=1
