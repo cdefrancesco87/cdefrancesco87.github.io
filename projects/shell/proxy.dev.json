@@ -1,7 +1,16 @@
 {
   "/mfe-about": {
     "target": "http://localhost:4201",
-    "pathRewrite": { "^/mfe-about": "" },
+    "pathRewrite": {
+      "^/mfe-about": ""
+    },
+    "secure": false
+  },
+  "/mfe-projects": {
+    "target": "http://localhost:4202",
+    "pathRewrite": {
+      "^/mfe-projects": ""
+    },
     "secure": false
   }
 }

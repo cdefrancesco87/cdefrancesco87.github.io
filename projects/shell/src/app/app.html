@@ -18,6 +18,14 @@
       >
         {{ texts.about[language()] }}
       </a>
+      <a
+        routerLink="/projects"
+        routerLinkActive="text-accent"
+        ariaCurrentWhenActive="page"
+        class="font-medium hover:text-accent"
+      >
+        {{ texts.projects[language()] }}
+      </a>
     </nav>
     <div class="flex flex-wrap items-center gap-3">
       <ui-choice-switch

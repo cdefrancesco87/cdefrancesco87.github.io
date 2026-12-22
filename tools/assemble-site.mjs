@@ -13,10 +13,17 @@ import { join } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 
 /** Remotes deployed with the site; folder names match the manifest paths. */
-export const REMOTES = ['mfe-about'];
+export const REMOTES = ['mfe-about', 'mfe-projects'];
 
-/** Top-level routes that get a static entry point (parameterised ones are skipped). */
-export const STATIC_ROUTES = ['about'];
+/**
+ * Routes that get their own index.html, so deep links answer 200 on GitHub
+ * Pages: about, the project list and each known project. Any other path,
+ * an unknown project included, falls through to 404.html.
+ * @param {readonly string[]} projectSlugs
+ */
+export function staticRoutes(projectSlugs) {
+  return ['about', 'projects', ...projectSlugs.map((slug) => `projects/${slug}`)];
+}
 
 /** @param {string} text */
 function escapeHtml(text) {
@@ -59,14 +66,14 @@ export function withHead(html, head) {
 }
 
 /**
- * Loads PERSON from content/person.ts. esbuild bundles it (resolving the
+ * Loads the site content (content/index.ts). esbuild bundles it (resolving the
  * tsconfig path aliases) so this works on every Node 22, without relying on
  * Node's own TypeScript support.
  */
-export async function loadPerson() {
+export async function loadContent() {
   const { build } = await import('esbuild');
   const result = await build({
-    entryPoints: [fileURLToPath(new URL('../content/person.ts', import.meta.url))],
+    entryPoints: [fileURLToPath(new URL('../content/index.ts', import.meta.url))],
     bundle: true,
     format: 'esm',
     platform: 'node',
@@ -77,7 +84,7 @@ export async function loadPerson() {
   const module = await import(
     `data:text/javascript;base64,${Buffer.from(code).toString('base64')}`
   );
-  return module.PERSON;
+  return module;
 }
 
 /**
@@ -113,14 +120,14 @@ export async function assembleSite({ dist, output, remotes, routes, head }) {
 }
 
 if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {
-  const PERSON = await loadPerson();
+  const { PERSON, PROJECT_SLUGS } = await loadContent();
   const name = `${PERSON.givenName} ${PERSON.familyName}`;
   const head = { title: name, description: `${name}: ${PERSON.role.it}.` };
   await assembleSite({
     dist: 'dist',
     output: 'dist/site',
     remotes: REMOTES,
-    routes: STATIC_ROUTES,
+    routes: staticRoutes(PROJECT_SLUGS),
     head,
   });
   console.log('Site assembled in dist/site');

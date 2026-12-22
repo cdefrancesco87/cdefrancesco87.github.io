@@ -1,3 +1,4 @@
 {
-  "mfeAbout": "/mfe-about/remoteEntry.json"
+  "mfeAbout": "/mfe-about/remoteEntry.json",
+  "mfeProjects": "/mfe-projects/remoteEntry.json"
 }

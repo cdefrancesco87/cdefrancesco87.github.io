@@ -6,6 +6,7 @@ export const SHELL_TEXTS = {
   mainNavigation: { it: 'Navigazione principale', en: 'Main navigation' },
   home: { it: 'Home', en: 'Home' },
   about: { it: 'Chi sono', en: 'About' },
+  projects: { it: 'Progetti', en: 'Projects' },
   language: { it: 'Lingua', en: 'Language' },
   theme: { it: 'Tema', en: 'Theme' },
   themeSystem: { it: 'Auto', en: 'Auto' },

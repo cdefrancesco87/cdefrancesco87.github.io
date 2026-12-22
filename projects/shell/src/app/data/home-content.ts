@@ -28,5 +28,14 @@ export const HOME_CONTENT = {
       },
       link: '/about',
     },
+    {
+      number: '02',
+      label: { it: 'Progetti', en: 'Projects' },
+      description: {
+        it: 'Progetti di lavoro e personali',
+        en: 'Work and personal projects',
+      },
+      link: '/projects',
+    },
   ] satisfies HomeIndexEntry[],
 } as const;
