@@ -9,9 +9,10 @@
  */
 
 // Regular expressions on the import specifier. Relative paths are matched
-// only when they climb into another project folder, so package imports such
-// as '@angular/core/testing' are never caught by accident.
-const RELATIVE = String.raw`^(\.\.?/)+(.*/)?`;
+// only when they climb (../) straight into another project folder: a local
+// folder named shell, core or mfe-* is not caught, and neither are package
+// imports such as '@angular/core/testing'.
+const RELATIVE = String.raw`^(\.\./)+`;
 const APPLICATIONS = `${RELATIVE}(shell|mfe-[\\w-]+)/`;
 const CORE = String.raw`^@portfolio/core(/|$)|` + `${RELATIVE}core/src/`;
 const UI = String.raw`^@portfolio/ui(/|$)|` + `${RELATIVE}ui/src/`;
