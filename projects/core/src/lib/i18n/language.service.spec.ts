@@ -1,4 +1,4 @@
-import { DOCUMENT } from '@angular/core';
+import { DOCUMENT, PLATFORM_ID } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 import { LANGUAGE_STORAGE_KEY, LanguageService } from './language.service';
 
@@ -32,14 +32,27 @@ describe('LanguageService', () => {
     expect(localStorage.getItem(LANGUAGE_STORAGE_KEY)).toBe('en');
   });
 
-  it('restores the persisted language', () => {
+  // Prerendered pages are in the default language: the first render must use
+  // it, so hydration finds the same text; the saved language follows after.
+  it('renders first in the default language, then applies the saved one', () => {
     localStorage.setItem(LANGUAGE_STORAGE_KEY, 'en');
+    const service = TestBed.inject(LanguageService);
 
-    expect(createService().language()).toBe('en');
+    expect(service.language()).toBe('it');
+    TestBed.tick();
+    expect(service.language()).toBe('en');
+    expect(document.documentElement.lang).toBe('en');
   });
 
   it('ignores an unsupported persisted language', () => {
     localStorage.setItem(LANGUAGE_STORAGE_KEY, 'fr');
+
+    expect(createService().language()).toBe('it');
+  });
+
+  it('keeps the default language on the server', () => {
+    localStorage.setItem(LANGUAGE_STORAGE_KEY, 'en');
+    TestBed.configureTestingModule({ providers: [{ provide: PLATFORM_ID, useValue: 'server' }] });
 
     expect(createService().language()).toBe('it');
   });

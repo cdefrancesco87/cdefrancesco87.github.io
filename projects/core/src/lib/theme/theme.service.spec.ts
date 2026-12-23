@@ -1,4 +1,4 @@
-import { DOCUMENT } from '@angular/core';
+import { DOCUMENT, PLATFORM_ID } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 import { THEME_STORAGE_KEY, ThemeService } from './theme.service';
 
@@ -86,6 +86,19 @@ describe('ThemeService', () => {
 
     expect(service.theme()).toBe('dark');
     expect(htmlTheme()).toBe('dark');
+  });
+
+  // Pages are prerendered in Node, where there is no window: the service must
+  // not touch matchMedia there. The inline head script sets the real theme.
+  it('on the server uses the light theme and never reads matchMedia', () => {
+    const matchMedia = vi.fn();
+    vi.stubGlobal('matchMedia', matchMedia);
+    TestBed.configureTestingModule({ providers: [{ provide: PLATFORM_ID, useValue: 'server' }] });
+
+    const service = createService();
+
+    expect(service.theme()).toBe('light');
+    expect(matchMedia).not.toHaveBeenCalled();
   });
 
   it('keeps an explicit choice when the system theme changes', () => {

@@ -1,6 +1,6 @@
 import { TestBed } from '@angular/core/testing';
 import { provideRouter } from '@angular/router';
-import { LanguageService, ThemeService } from '@portfolio/core';
+import { LANGUAGE_STORAGE_KEY, LanguageService, ThemeService } from '@portfolio/core';
 import { App } from './app';
 
 async function renderApp() {
@@ -39,6 +39,15 @@ describe('App', () => {
     expect(host.querySelectorAll('main')).toHaveLength(1);
     expect(host.querySelector('main router-outlet')).not.toBeNull();
     expect(host.querySelector('footer')).not.toBeNull();
+  });
+
+  it("applies the visitor's saved language once the site has started", async () => {
+    localStorage.setItem(LANGUAGE_STORAGE_KEY, 'en');
+
+    const { host } = await renderApp();
+
+    expect(TestBed.inject(LanguageService).language()).toBe('en');
+    expect(host.querySelector('header nav')?.getAttribute('aria-label')).toBe('Main navigation');
   });
 
   it('lists the public email and profiles in the footer', async () => {

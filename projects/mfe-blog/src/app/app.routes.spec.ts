@@ -1,7 +1,7 @@
 import { TestBed } from '@angular/core/testing';
 import { provideRouter, Router } from '@angular/router';
 import { RouterTestingHarness } from '@angular/router/testing';
-import { LANGUAGE_STORAGE_KEY, LanguageService, readPageTitle } from '@portfolio/core';
+import { LanguageService, readPageTitle, type Language } from '@portfolio/core';
 import type { Article } from './articles/article';
 import type { ArticleCollection } from './articles/article-source';
 import { SnapshotArticleSource } from './articles/snapshot-article-source';
@@ -28,10 +28,15 @@ const italianOnly: Article = {
   },
 };
 
-async function open(url: string, list: () => Promise<ArticleCollection>) {
+async function open(
+  url: string,
+  list: () => Promise<ArticleCollection>,
+  language: Language = 'it',
+) {
   TestBed.configureTestingModule({
     providers: [provideRouter(routes), { provide: SnapshotArticleSource, useValue: { list } }],
   });
+  TestBed.inject(LanguageService).choose(language);
   const harness = await RouterTestingHarness.create(url);
   await harness.fixture.whenStable();
   return { harness, host: harness.fixture.nativeElement as HTMLElement };
@@ -61,8 +66,7 @@ describe('blog list', () => {
   });
 
   it('shows an untranslated article in Italian, labelled and marked as Italian', async () => {
-    localStorage.setItem(LANGUAGE_STORAGE_KEY, 'en');
-    const { host } = await open('/', snapshot([bilingual, italianOnly]));
+    const { host } = await open('/', snapshot([bilingual, italianOnly]), 'en');
 
     const cards = [...host.querySelectorAll('article')];
     expect(cards[0]?.textContent).toContain('Signals');

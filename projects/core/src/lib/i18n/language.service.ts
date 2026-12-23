@@ -1,4 +1,15 @@
-import { DOCUMENT, Injectable, computed, effect, inject, signal, type Signal } from '@angular/core';
+import {
+  DOCUMENT,
+  Injectable,
+  PLATFORM_ID,
+  afterNextRender,
+  computed,
+  effect,
+  inject,
+  signal,
+  type Signal,
+} from '@angular/core';
+import { isPlatformBrowser } from '@angular/common';
 import { readStoredChoice, storeChoice } from '../storage/stored-choice';
 
 /** Languages the site is written in. */
@@ -25,15 +36,28 @@ export type Translation = Readonly<Record<Language, string>>;
 export class LanguageService {
   private readonly root = inject(DOCUMENT).documentElement;
 
-  /** The current language. */
-  readonly language = signal<Language>(
-    readStoredChoice(LANGUAGE_STORAGE_KEY, LANGUAGES, DEFAULT_LANGUAGE),
-  );
+  /**
+   * The current language. It starts as the default, the language of the
+   * prerendered pages, so the first render (and hydration) finds the same
+   * text; the visitor's saved language is applied right after it.
+   */
+  readonly language = signal<Language>(DEFAULT_LANGUAGE);
 
   constructor() {
     effect(() => {
       this.root.lang = this.language();
     });
+    // Prerendered pages always use the default language.
+    if (isPlatformBrowser(inject(PLATFORM_ID))) {
+      afterNextRender(() => {
+        this.applySavedLanguage();
+      });
+    }
+  }
+
+  /** Switches to the visitor's saved language, if any; does not persist again. */
+  private applySavedLanguage(): void {
+    this.language.set(readStoredChoice(LANGUAGE_STORAGE_KEY, LANGUAGES, DEFAULT_LANGUAGE));
   }
 
   /** Switches and persists the language. */
