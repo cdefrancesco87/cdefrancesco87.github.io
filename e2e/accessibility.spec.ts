@@ -25,13 +25,20 @@ for (const theme of ['light', 'dark'] as const) {
       }, theme);
       await page.goto(path);
       await expect(page.getByRole('heading', { level: 1, name: heading })).toBeVisible();
+      // The prerendered page is visible before the app starts. Measure once it
+      // has started and its colour transitions are over, so axe sees the final
+      // colours, not a frame halfway through a transition.
+      await page.waitForLoadState('networkidle');
+      await page.waitForFunction(() => document.getAnimations().length === 0);
 
       const results = await new AxeBuilder({ page }).withTags(WCAG_TAGS).analyze();
       const blocking = results.violations
         .filter((violation) => BLOCKING_IMPACTS.has(violation.impact ?? ''))
         .map(
           (violation) =>
-            `${violation.id}: ${violation.nodes.map((node) => node.target.join(' ')).join(', ')}`,
+            `${violation.id}: ${violation.nodes
+              .map((node) => `${node.target.join(' ')} (${node.any[0]?.message ?? ''})`)
+              .join(', ')}`,
         );
 
       expect(blocking).toEqual([]);
