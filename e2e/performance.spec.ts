@@ -1,10 +1,9 @@
 import { expect, test } from '@playwright/test';
 
-// Every shared package and secondary entry point is a separate module request.
-// Sharing PrimeNG and its themes once made the home page load about 400 scripts
-// before the first paint (ADR 0007). This budget catches a change that brings
-// that back; raise it only on purpose, with a new measurement.
-const SCRIPT_BUDGET = 60;
+// The micro frontend version once loaded about 400 scripts before the first
+// paint (ADR 0007), then 57. This budget catches a change that brings many
+// small scripts back; raise it only on purpose, with a new measurement.
+const SCRIPT_BUDGET = 15;
 
 test('the home page loads within the script budget', async ({ page }) => {
   const scripts: string[] = [];
@@ -19,9 +18,8 @@ test('the home page loads within the script budget', async ({ page }) => {
   expect(scripts.length).toBeLessThanOrEqual(SCRIPT_BUDGET);
 });
 
-// PrimeNG is bundled into @portfolio/ui instead of being shared: its theme
-// must still be applied to the components on the page.
-test('the PrimeNG theme styles the shell components', async ({ page }) => {
+// The PrimeNG theme must be applied to the components on the page.
+test('the PrimeNG theme styles the site header', async ({ page }) => {
   await page.goto('/');
   const switchGroup = page.locator('.p-selectbutton').first();
   await expect(switchGroup).toBeVisible();

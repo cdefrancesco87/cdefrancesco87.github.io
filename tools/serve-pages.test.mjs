@@ -12,8 +12,8 @@ import { startPagesServer } from './serve-pages.mjs';
 const root = mkdtempSync(join(tmpdir(), 'pages-'));
 writeFileSync(join(root, 'index.html'), 'home');
 writeFileSync(join(root, '404.html'), 'not found page');
-mkdirSync(join(root, 'mfe-about'));
-writeFileSync(join(root, 'mfe-about', 'remoteEntry.json'), '{}');
+mkdirSync(join(root, 'data'));
+writeFileSync(join(root, 'data', 'info.json'), '{}');
 mkdirSync(join(root, 'about'));
 writeFileSync(join(root, 'about', 'index.html'), 'about');
 
@@ -37,7 +37,7 @@ describe('serve-pages', () => {
   });
 
   it('serves files with their content type', async () => {
-    const response = await fetch(`${base}/mfe-about/remoteEntry.json`);
+    const response = await fetch(`${base}/data/info.json`);
     assert.equal(response.status, 200);
     assert.match(response.headers.get('content-type') ?? '', /application\/json/);
   });

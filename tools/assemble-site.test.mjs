@@ -14,21 +14,18 @@ import {
 
 function fakeDist() {
   const dist = mkdtempSync(join(tmpdir(), 'dist-'));
-  mkdirSync(join(dist, 'shell', 'browser'), { recursive: true });
+  mkdirSync(join(dist, 'app', 'browser'), { recursive: true });
   writeFileSync(
-    join(dist, 'shell', 'browser', 'index.html'),
+    join(dist, 'app', 'browser', 'index.html'),
     '<html><head><title>Portfolio</title><meta name="description" content="Portfolio" /></head></html>',
   );
-  writeFileSync(join(dist, 'shell', 'browser', 'main.js'), 'shell');
-  mkdirSync(join(dist, 'mfe-about', 'browser'), { recursive: true });
-  writeFileSync(join(dist, 'mfe-about', 'browser', 'remoteEntry.json'), '{}');
+  writeFileSync(join(dist, 'app', 'browser', 'main.js'), 'app');
   return dist;
 }
 
 const options = (dist) => ({
-  dist,
+  app: join(dist, 'app', 'browser'),
   output: join(dist, 'site'),
-  remotes: ['mfe-about'],
   routes: ['about', 'blog/:slug'],
   head: { title: 'Ada Lovelace', description: 'Engineer & "analyst" <maths>' },
 });
@@ -37,12 +34,11 @@ const EXPECTED_INDEX =
   '<html><head><title>Ada Lovelace</title><meta name="description" content="Engineer &amp; &quot;analyst&quot; &lt;maths&gt;" /></head></html>';
 
 describe('assembleSite', () => {
-  it('puts the shell at the root and each remote in its own folder', async () => {
+  it('puts the built app at the root of the site', async () => {
     const dist = fakeDist();
     await assembleSite(options(dist));
 
-    assert.equal(readFileSync(join(dist, 'site', 'main.js'), 'utf8'), 'shell');
-    assert.ok(existsSync(join(dist, 'site', 'mfe-about', 'remoteEntry.json')));
+    assert.equal(readFileSync(join(dist, 'site', 'main.js'), 'utf8'), 'app');
   });
 
   it('adds .nojekyll and a 404.html fallback that starts the app', async () => {
@@ -78,11 +74,11 @@ describe('assembleSite', () => {
     assert.equal(existsSync(join(dist, 'site', 'stale.js')), false);
   });
 
-  it('fails when a remote was not built', async () => {
+  it('fails when the app was not built', async () => {
     const dist = fakeDist();
     await assert.rejects(
-      assembleSite({ ...options(dist), remotes: ['mfe-missing'] }),
-      /mfe-missing/,
+      assembleSite({ ...options(dist), app: join(dist, 'missing', 'browser') }),
+      /missing/,
     );
   });
 });

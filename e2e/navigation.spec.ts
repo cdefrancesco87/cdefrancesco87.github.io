@@ -1,7 +1,7 @@
 import { expect, test } from '@playwright/test';
 
-test.describe('navigation between shell and remotes', () => {
-  test('goes from the home page to the about remote and back', async ({ page }) => {
+test.describe('navigation between sections', () => {
+  test('goes from the home page to the about section and back', async ({ page }) => {
     await page.goto('/');
     await expect(
       page.getByRole('heading', { level: 1, name: 'Claudio De Francesco' }),
@@ -76,30 +76,6 @@ test.describe('projects', () => {
       'href',
       '/projects',
     );
-  });
-});
-
-test.describe('remote failure', () => {
-  test('shows a fallback with retry while the rest of the site keeps working', async ({ page }) => {
-    await page.route('**/mfe-about/**', (route) => route.abort());
-
-    await page.goto('/about');
-    await expect(
-      page.getByRole('heading', { level: 1, name: 'Sezione non disponibile' }),
-    ).toBeVisible();
-
-    await page
-      .getByRole('navigation', { name: 'Navigazione principale' })
-      .getByRole('link', { name: 'Home' })
-      .click();
-    await expect(
-      page.getByRole('heading', { level: 1, name: 'Claudio De Francesco' }),
-    ).toBeVisible();
-
-    await page.goBack();
-    await page.unroute('**/mfe-about/**');
-    await page.getByRole('button', { name: 'Riprova' }).click();
-    await expect(page.getByRole('heading', { level: 1, name: 'Chi sono' })).toBeVisible();
   });
 });
 
