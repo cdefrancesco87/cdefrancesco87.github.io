@@ -23,43 +23,63 @@ const APPLICATION_MESSAGE =
 const CONTENT = String.raw`^@portfolio/content(/|$)|` + `${RELATIVE}content/`;
 const ANY_PROJECT = String.raw`^(\.\./)*projects/`;
 
+// PrimeNG and its themes are bundled into @portfolio/ui and not shared through
+// federation (ADR 0007): imported anywhere else they would load a second copy,
+// without the theme configured by the shell.
+const PRIMENG = {
+  regex: String.raw`^(primeng|@primeuix/themes)(/|$)`,
+  message: 'Only @portfolio/ui may import PrimeNG or @primeuix/themes: wrap the component in ui.',
+};
+
 /**
+ * Each file group gets one config: ESLint replaces, not merges, a rule set twice
+ * for the same file, so every restriction of a group is passed together.
  * @param {string[]} files
- * @param {string} regex
- * @param {string} message
+ * @param {...{ regex: string, message: string }} patterns
  * @returns {import('eslint').Linter.Config}
  */
-function forbidImports(files, regex, message) {
-  return {
-    files,
-    rules: { 'no-restricted-imports': ['error', { patterns: [{ regex, message }] }] },
-  };
+function forbidImports(files, ...patterns) {
+  return { files, rules: { 'no-restricted-imports': ['error', { patterns }] } };
 }
 
 /** @type {import('eslint').Linter.Config[]} */
 export const boundaryConfigs = [
-  forbidImports(
-    ['projects/ui/**/*.ts'],
-    `${CORE}|${CONTENT}|${APPLICATIONS}`,
-    'ui is presentational: it must not depend on core, content or any application.',
-  ),
+  forbidImports(['projects/ui/**/*.ts'], {
+    regex: `${CORE}|${CONTENT}|${APPLICATIONS}`,
+    message: 'ui is presentational: it must not depend on core, content or any application.',
+  }),
   forbidImports(
     ['projects/core/**/*.ts'],
-    `${UI}|${CONTENT}|${APPLICATIONS}`,
-    'core must not depend on ui, content or any application.',
+    {
+      regex: `${UI}|${CONTENT}|${APPLICATIONS}`,
+      message: 'core must not depend on ui, content or any application.',
+    },
+    PRIMENG,
   ),
-  forbidImports(['projects/shell/**/*.ts'], APPLICATION_IMPORTS, APPLICATION_MESSAGE),
+  forbidImports(
+    ['projects/shell/**/*.ts'],
+    { regex: APPLICATION_IMPORTS, message: APPLICATION_MESSAGE },
+    PRIMENG,
+  ),
   // A remote gets the shell's copy of each shared package. A secondary entry
   // point the shell never imports (rxjs-interop) is not shared, so the remote
   // would load its own copy, bound to a second Angular core (error NG0203).
   forbidImports(
     ['projects/mfe-*/**/*.ts'],
-    `${APPLICATION_IMPORTS}|^@angular/core/rxjs-interop$`,
-    `${APPLICATION_MESSAGE} Remotes must not use @angular/core/rxjs-interop: the shell does not share it.`,
+    { regex: APPLICATION_IMPORTS, message: APPLICATION_MESSAGE },
+    {
+      regex: '^@angular/core/rxjs-interop$',
+      message: 'Remotes must not use @angular/core/rxjs-interop: the shell does not share it.',
+    },
+    PRIMENG,
   ),
   forbidImports(
     ['content/**/*.ts'],
-    `${UI}|${ANY_PROJECT}`,
-    'content holds data only: it may use types from @portfolio/core, nothing else from the workspace.',
+    {
+      regex: `${UI}|${ANY_PROJECT}`,
+      message:
+        'content holds data only: it may use types from @portfolio/core, nothing else from the workspace.',
+    },
+    PRIMENG,
   ),
 ];
