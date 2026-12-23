@@ -145,6 +145,53 @@ export const PROJECTS = [
     ],
   },
   {
+    slug: 'photographer-showcase',
+    kind: 'personal',
+    title: {
+      it: 'Sito vetrina per un fotografo con CMS headless',
+      en: 'Photographer showcase site with a headless CMS',
+    },
+    summary: {
+      it: 'Sito statico in Astro su Cloudflare: i progetti fotografici si pubblicano da Sanity senza toccare il codice e le richieste arrivano da una form di contatto.',
+      en: 'A static Astro site on Cloudflare: photo projects are published from Sanity without touching the code, and requests come in through a contact form.',
+    },
+    period: { start: '2026-12' },
+    highlights: [
+      {
+        it: 'Pagine statiche generate al build dai contenuti pubblicati in Sanity; ogni pubblicazione nello Studio avvia un nuovo deploy tramite webhook, e un contenuto non valido ferma il build lasciando online la versione precedente.',
+        en: 'Static pages built from content published in Sanity; every publication in the Studio triggers a new deploy through a webhook, and invalid content stops the build while the previous version stays online.',
+      },
+      {
+        it: 'Form di contatto servita da un solo endpoint Cloudflare Worker: validazione condivisa, rate limit, Turnstile e honeypot, email al proprietario e nessun dato salvato.',
+        en: 'Contact form served by a single Cloudflare Worker endpoint: shared validation, rate limiting, Turnstile and a honeypot, an email to the owner and no data stored.',
+      },
+      {
+        it: 'Foto elaborate al build in AVIF, WebP e JPEG in più dimensioni, convertite in sRGB e senza metadati.',
+        en: 'Photos processed at build time into AVIF, WebP and JPEG in several sizes, converted to sRGB and stripped of metadata.',
+      },
+      {
+        it: 'Test Playwright e axe su dati di prova in GitHub Actions; Lighthouse mobile a 100 su prestazioni, accessibilità e best practice.',
+        en: 'Playwright and axe tests on fixtures in GitHub Actions; Lighthouse mobile at 100 for performance, accessibility and best practices.',
+      },
+    ],
+    technologies: [
+      'astro',
+      'typescript',
+      'sanity',
+      'cloudflareWorkers',
+      'turnstile',
+      'tailwind',
+      'playwright',
+      'githubActions',
+    ],
+    links: [
+      {
+        label: { it: 'Sito online', en: 'Live site' },
+        url: 'https://cdframes.it',
+      },
+    ],
+  },
+  {
     slug: 'gamified-habit-tracker',
     kind: 'personal',
     title: {
