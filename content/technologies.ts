@@ -103,6 +103,10 @@ export const TECHNOLOGIES = {
   expo: { name: 'Expo', category: 'frontend', inSkills: false },
   nativeFederation: { name: 'Native Federation', category: 'architecture', inSkills: false },
   vitest: { name: 'Vitest', category: 'testing', inSkills: false },
+  astro: { name: 'Astro', category: 'frontend', inSkills: false },
+  sanity: { name: 'Sanity (headless CMS)', category: 'backend', inSkills: false },
+  cloudflareWorkers: { name: 'Cloudflare Workers', category: 'architecture', inSkills: false },
+  turnstile: { name: 'Cloudflare Turnstile', category: 'architecture', inSkills: false },
 } as const satisfies Record<string, Technology<TechnologyCategory>>;
 
 /** Id of a catalogue entry: use it to cite a technology anywhere on the site. */
