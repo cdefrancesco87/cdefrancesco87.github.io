@@ -44,6 +44,33 @@ describe('LanguageService', () => {
     expect(document.documentElement.lang).toBe('en');
   });
 
+  // The head script already set <html lang> to the saved language: assistive
+  // technology must not hear the page switch to Italian and back.
+  it('never sets <html lang> to the default for a visitor who chose another language', () => {
+    localStorage.setItem(LANGUAGE_STORAGE_KEY, 'en');
+    const root = document.documentElement;
+    root.lang = 'en';
+    const written: string[] = [];
+    const lang = Object.getOwnPropertyDescriptor(HTMLElement.prototype, 'lang');
+    Object.defineProperty(root, 'lang', {
+      configurable: true,
+      get: () => lang?.get?.call(root) as string,
+      set: (value: string) => {
+        written.push(value);
+        lang?.set?.call(root, value);
+      },
+    });
+
+    try {
+      TestBed.inject(LanguageService);
+      TestBed.tick();
+    } finally {
+      Reflect.deleteProperty(root, 'lang');
+    }
+
+    expect(written).toEqual(['en']);
+  });
+
   it('ignores an unsupported persisted language', () => {
     localStorage.setItem(LANGUAGE_STORAGE_KEY, 'fr');
 
