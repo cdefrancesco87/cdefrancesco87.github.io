@@ -11,7 +11,7 @@ import { extname, join } from 'node:path';
 import { pathToFileURL } from 'node:url';
 import { importTypeScript } from './import-typescript.mjs';
 
-const ARTICLES = new URL('../projects/mfe-blog/src/app/articles/', import.meta.url);
+const ARTICLES = new URL('../projects/feature-blog/src/lib/articles/', import.meta.url);
 const { mapArticles } = await importTypeScript(new URL('contentful-mapping.ts', ARTICLES));
 const { SNAPSHOT_SIZE, ARTICLE_CONTENT_TYPE } = await importTypeScript(
   new URL('contentful-config.ts', ARTICLES),
@@ -21,7 +21,7 @@ const { articleImageUrls, withImageUrls } = await importTypeScript(
   new URL('article-images.ts', ARTICLES),
 );
 
-export const SNAPSHOT_FOLDER = 'projects/mfe-blog/snapshot';
+export const SNAPSHOT_FOLDER = 'projects/feature-blog/snapshot';
 /** Images are saved at this width at most (Images API `w`); enough for the article page. */
 const IMAGE_WIDTH = 1200;
 const IMAGE_EXTENSIONS = new Set(['.jpg', '.jpeg', '.png', '.webp', '.gif', '.avif']);

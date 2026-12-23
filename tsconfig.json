@@ -17,7 +17,10 @@
     "paths": {
       "@portfolio/content": ["./content/index.ts"],
       "@portfolio/core": ["./projects/core/src/public-api.ts"],
-      "@portfolio/ui": ["./projects/ui/src/public-api.ts"]
+      "@portfolio/ui": ["./projects/ui/src/public-api.ts"],
+      "@portfolio/feature-about": ["./projects/feature-about/src/public-api.ts"],
+      "@portfolio/feature-projects": ["./projects/feature-projects/src/public-api.ts"],
+      "@portfolio/feature-blog": ["./projects/feature-blog/src/public-api.ts"]
     }
   },
   "angularCompilerOptions": {
@@ -29,28 +32,28 @@
   "files": [],
   "references": [
     {
-      "path": "./projects/shell/tsconfig.app.json"
+      "path": "./projects/site/tsconfig.app.json"
     },
     {
-      "path": "./projects/shell/tsconfig.spec.json"
+      "path": "./projects/site/tsconfig.spec.json"
     },
     {
-      "path": "./projects/mfe-about/tsconfig.app.json"
+      "path": "./projects/feature-about/tsconfig.lib.json"
     },
     {
-      "path": "./projects/mfe-about/tsconfig.spec.json"
+      "path": "./projects/feature-about/tsconfig.spec.json"
     },
     {
-      "path": "./projects/mfe-projects/tsconfig.app.json"
+      "path": "./projects/feature-projects/tsconfig.lib.json"
     },
     {
-      "path": "./projects/mfe-projects/tsconfig.spec.json"
+      "path": "./projects/feature-projects/tsconfig.spec.json"
     },
     {
-      "path": "./projects/mfe-blog/tsconfig.app.json"
+      "path": "./projects/feature-blog/tsconfig.lib.json"
     },
     {
-      "path": "./projects/mfe-blog/tsconfig.spec.json"
+      "path": "./projects/feature-blog/tsconfig.spec.json"
     },
     {
       "path": "./projects/ui/tsconfig.lib.json"

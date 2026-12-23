@@ -14,7 +14,7 @@ import { importTypeScript } from './import-typescript.mjs';
 import { refreshSnapshot, snapshotRequestUrl } from './refresh-blog-snapshot.mjs';
 
 const fixture = await importTypeScript(
-  new URL('../projects/mfe-blog/src/app/articles/contentful-fixture.ts', import.meta.url),
+  new URL('../projects/feature-blog/src/lib/articles/contentful-fixture.ts', import.meta.url),
 );
 const IMAGE = Buffer.from('fake image bytes');
 

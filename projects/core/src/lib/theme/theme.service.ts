@@ -21,7 +21,7 @@ export type ThemePreference = Theme | 'system';
 export const THEME_PREFERENCES: readonly ThemePreference[] = ['system', 'light', 'dark'];
 
 /**
- * localStorage key of the preference. The inline script in the shell's
+ * localStorage key of the preference. The inline script in the site's
  * index.html reads the same key to apply the theme before first paint.
  */
 export const THEME_STORAGE_KEY = 'portfolio.theme';
@@ -29,7 +29,7 @@ export const THEME_STORAGE_KEY = 'portfolio.theme';
 const DARK_QUERY = '(prefers-color-scheme: dark)';
 
 /**
- * Owns the theme for the whole site (shell and remotes share this singleton).
+ * Owns the theme for the whole site (every section shares this singleton).
  * Applies it as `data-theme` on `<html>`, which switches tokens, PrimeNG and
  * Tailwind together, and persists the visitor's choice.
  */

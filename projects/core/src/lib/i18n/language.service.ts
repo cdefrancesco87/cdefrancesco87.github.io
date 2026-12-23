@@ -28,7 +28,7 @@ export const LANGUAGE_STORAGE_KEY = 'portfolio.language';
 export type Translation = Readonly<Record<Language, string>>;
 
 /**
- * Owns the language for the whole site (shell and remotes share this
+ * Owns the language for the whole site (every section shares this
  * singleton): switches at runtime without a reload, keeps `<html lang>` in
  * step for assistive technology, and persists the choice.
  */
