@@ -1,6 +1,6 @@
 # 0002. Micro frontends for a personal site
 
-- Status: accepted
+- Status: superseded by 0008
 - Date: 2026-12-22
 
 ## Context

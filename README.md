@@ -1,44 +1,56 @@
 # Claudio De Francesco: portfolio
 
-Personal portfolio built with Angular 21 micro frontends (Native Federation), PrimeNG and
-Tailwind CSS, published on GitHub Pages at <https://cdefrancesco87.github.io>.
+Personal portfolio built with Angular 21, PrimeNG and Tailwind CSS, prerendered at build
+time and published on GitHub Pages at <https://cdefrancesco87.github.io>.
 
-> Work in progress. Live: shell, the about, projects and blog remotes (blog from a
-> snapshot), theme and language switch. Live Contentful with fallback, share pages and the
-> open-to-work badge follow, one milestone at a time.
+> Work in progress. Live: home, about, projects and blog (from a snapshot), theme and
+> language switch. Live Contentful with fallback, share pages and the open-to-work badge
+> follow, one milestone at a time.
+>
+> The site started as micro frontends with Native Federation; that version is kept at the
+> tag `microfrontends-v1`. Why it changed, with measurements: ADR 0008.
 
 ## Architecture
 
 ```mermaid
 flowchart LR
-  subgraph Browser
-    Shell["shell (host)<br/>layout · navigation · home · 404"]
-    About["mfe-about (remote)<br/>/about"]
-    Projects["mfe-projects (remote)<br/>/projects, /projects/:slug"]
-    Blog["mfe-blog (remote)<br/>/blog, /blog/:slug"]
+  subgraph Build["Build (ng build)"]
+    Prerender["@angular/ssr, static output<br/>one HTML page per known route"]
   end
-  Manifest[["federation.manifest.json"]]
-  Shell -- reads --> Manifest
-  Shell -- "loads ./routes at runtime" --> About
-  Shell -- "loads ./routes at runtime" --> Projects
-  Shell -- "loads ./routes at runtime" --> Blog
-  Shell --> UI["@portfolio/ui<br/>atoms · molecules · templates · PrimeNG preset"]
-  Shell --> Core["@portfolio/core<br/>theme · language · route contracts"]
+  subgraph Browser
+    Site["site (application)<br/>layout · navigation · home · 404"]
+    About["@portfolio/feature-about<br/>/about"]
+    Projects["@portfolio/feature-projects<br/>/projects, /projects/:slug"]
+    Blog["@portfolio/feature-blog<br/>/blog, /blog/:slug"]
+  end
+  Prerender -- "HTML, hydrated in the browser" --> Site
+  Site -- "lazy routes" --> About
+  Site -- "lazy routes" --> Projects
+  Site -- "lazy routes" --> Blog
+  Site --> UI["@portfolio/ui<br/>atoms · molecules · templates · PrimeNG preset"]
+  Site --> Core["@portfolio/core<br/>theme · language · route contracts"]
+  Site --> Content
   About --> UI
   About --> Core
+  About --> Content["@portfolio/content<br/>typed site data"]
   Projects --> UI
   Projects --> Core
+  Projects --> Content
   Blog --> UI
   Blog --> Core
+  Blog --> Content
   Blog -. snapshot .-> Snapshot[["snapshot/articles.json"]]
   UI --> Tokens["design-tokens<br/>CSS variables, light/dark"]
 ```
 
-- Dependencies flow only from applications to `ui` and `core`. `ui` never depends on
-  `core`, and applications never import each other (enforced by `eslint.boundaries.mjs`).
-- Angular, RxJS, PrimeNG, `ui` and `core` are shared singletons (`federation.shared.js`).
-- If a remote fails to load, its section shows a fallback with retry and the rest of the
-  site keeps working.
+- One application, `projects/site`. Each section is a library that exports only its
+  routes, lazy loaded under its path. Dependencies flow from the site to the sections and
+  from both to `ui`, `core` and `content`; `ui` never depends on `core`, and sections never import
+  each other or the site (enforced by `eslint.boundaries.mjs`). So a section could still
+  be extracted and deployed on its own (ADR 0008).
+- Every known page is prerendered at build time (`projects/site/src/app/app.routes.server.ts`)
+  and hydrated in the browser, so it is readable before any JavaScript runs.
+- PrimeNG and `@primeuix/themes` are imported only by `ui`, which configures the theme.
 - Decisions and their downsides are recorded in [docs/adr](docs/adr).
 
 ## Setup
@@ -47,25 +59,22 @@ Requires Node 22 (see `.nvmrc`) and pnpm (version pinned in `package.json`).
 
 ```sh
 pnpm install   # also installs the git hooks
-pnpm start     # dev: shell on :4200, mfe-about on :4201, mfe-projects :4202, mfe-blog :4203 (proxied)
-pnpm build     # build every app and assemble dist/site (the Pages artifact)
+pnpm start     # dev server on :4200, rendering each page on the server as the build does
+pnpm build     # build, prerender and assemble dist/site (the Pages artifact)
 pnpm preview   # serve dist/site like GitHub Pages on :4300
 pnpm e2e       # Playwright + axe on dist/site
 ```
-
-A remote also runs standalone: `pnpm ng serve mfe-about`.
 
 ## Deployment
 
 `deploy-pages.yml` runs on every push to `main`. It builds, assembles `dist/site`, runs
 the e2e suite on it, and deploys with the official Pages actions. The artifact contains:
 
-- the shell at the root, and each remote in its own folder (`/mfe-about/`,
-  `/mfe-projects/`);
-- `404.html`, a copy of the shell, so unknown paths still start the app and show the
-  404 page with status 404;
-- `<route>/index.html` for each static route (about, projects and every project slug),
-  so deep links and refresh answer 200, while an unknown project answers 404;
+- the app at the root, with one prerendered `index.html` per known route (home, about,
+  projects, every project, the blog and every article in the snapshot), so deep links
+  and refresh answer 200 with the page's content;
+- `404.html`, the page that only starts the app, so an unknown path shows the 404 page
+  with status 404, and an article published after the last deploy still renders;
 - `.nojekyll`.
 
 ## Blog content (Contentful)
@@ -79,43 +88,39 @@ snapshot script use only the read-only Content Delivery API token, which is publ
 | `CONTENTFUL_SPACE_ID`       | repository variable | snapshot refresh (and the live blog, M5) |
 | `CONTENTFUL_DELIVERY_TOKEN` | repository secret   | snapshot refresh (and the live blog, M5) |
 
-The snapshot (`projects/mfe-blog/snapshot/`) holds up to the 5 latest articles and is
+The snapshot (`projects/feature-blog/snapshot/`) holds up to the 5 latest articles and is
 replaced by `node tools/refresh-blog-snapshot.mjs`; it refuses to replace a non-empty
 snapshot with zero articles unless run with `--allow-empty`.
 
-## Adding a remote
+## Adding a section
 
-1. `pnpm ng g application mfe-<name> --routing --style=css --ssr=false --prefix=<name>`
-   and `pnpm ng add @angular-architects/native-federation --project mfe-<name> --type remote`.
-2. Replace its `federation.config.js` with one that exposes only `./routes` and uses
-   `federation.shared.js` (copy `projects/mfe-about/federation.config.js`).
-3. Point its `esbuild` styles at `projects/ui/styles/site.css` and add the
-   `apply-saved-preferences.js` asset (see `mfe-about` in `angular.json`).
-4. Add `"mfe<Name>": "/mfe-<name>/remoteEntry.json"` to
-   `projects/shell/public/federation.manifest.json`, a route
-   `{ path: '<name>', loadChildren: () => loadRemoteRoutes('mfe<Name>') }` in the shell,
-   a dev proxy entry in `projects/shell/proxy.dev.json`, and the folder and route to
-   `tools/assemble-site.mjs`.
-5. Make its `app.config.ts` provide `provideStandaloneRemote(routes)` (from
-   `@portfolio/core`) and `providePortfolioTheme()` (from `@portfolio/ui`). Do not use
-   `@angular/core/rxjs-interop` in a remote: the shell does not share it, so the remote
-   would bind its own copy to a second Angular core (NG0203). Lint enforces this.
-6. Add its build and tests to the `build` and `test` scripts, its tsconfigs to the root
-   `tsconfig.json` references, and e2e tests for its pages.
+1. Create `projects/feature-<name>/` with `src/public-api.ts` exporting only `routes`,
+   `src/lib/<name>.routes.ts`, a `tsconfig.lib.json` and a `tsconfig.spec.json` (copy
+   `projects/feature-about`).
+2. Add the path alias `@portfolio/feature-<name>` and the tsconfig references to the root
+   `tsconfig.json`, and a `test` target to `angular.json` (copy `feature-about`).
+3. Mount it in `projects/site/src/app/app.routes.ts` with
+   `{ path: '<name>', loadChildren: () => import('@portfolio/feature-<name>').then((m) => m.routes) }`.
+4. Add its routes to `projects/site/src/app/app.routes.server.ts`: `RenderMode.Prerender`,
+   with `getPrerenderParams` for a parameterised route.
+5. Load the data a page needs in a route resolver, so prerendering waits for it.
+6. Add its tests to the `test` script and e2e tests for its pages (including
+   `e2e/prerender.spec.ts`).
 
 ## Workspace
 
-| Path                    | Kind        | Purpose                                                  |
-| ----------------------- | ----------- | -------------------------------------------------------- |
-| `projects/shell`        | application | Host: layout, navigation, routing, home, 404             |
-| `projects/mfe-about`    | remote      | About page on `/about`                                   |
-| `projects/mfe-projects` | remote      | Project list on `/projects`, detail on `/projects/:slug` |
-| `projects/ui`           | library     | Presentational components (atomic design) and theme      |
-| `projects/core`         | library     | Theme and language state, models, route contracts        |
-| `content/`              | library     | Typed site data: person, technologies, experience        |
-| `design-tokens/`        | CSS         | The only source of colours, fonts, radii, motion         |
-| `tools/`, `scripts/`    | tooling     | Artifact assembly, Pages-like server, repo checks        |
-| `docs/adr/`             | docs        | Architecture decision records                            |
+| Path                        | Kind        | Purpose                                                  |
+| --------------------------- | ----------- | -------------------------------------------------------- |
+| `projects/site`             | application | Layout, navigation, routing, home, 404, prerendering     |
+| `projects/feature-about`    | library     | About page on `/about`                                   |
+| `projects/feature-projects` | library     | Project list on `/projects`, detail on `/projects/:slug` |
+| `projects/feature-blog`     | library     | Blog on `/blog` and `/blog/:slug`, with its snapshot     |
+| `projects/ui`               | library     | Presentational components (atomic design) and theme      |
+| `projects/core`             | library     | Theme and language state, models, route contracts        |
+| `content/`                  | library     | Typed site data: person, technologies, experience        |
+| `design-tokens/`            | CSS         | The only source of colours, fonts, radii, motion         |
+| `tools/`, `scripts/`        | tooling     | Artifact assembly, Pages-like server, repo checks        |
+| `docs/adr/`                 | docs        | Architecture decision records                            |
 
 ## Contributing
 
