@@ -6,61 +6,36 @@
   },
   "newProjectRoot": "projects",
   "projects": {
-    "shell": {
+    "site": {
       "projectType": "application",
       "schematics": {},
-      "root": "projects/shell",
-      "sourceRoot": "projects/shell/src",
+      "root": "projects/site",
+      "sourceRoot": "projects/site/src",
       "prefix": "app",
       "architect": {
         "build": {
-          "builder": "@angular-architects/native-federation:build",
-          "options": {},
-          "configurations": {
-            "production": {
-              "target": "shell:esbuild:production"
-            },
-            "development": {
-              "target": "shell:esbuild:development",
-              "dev": true
-            }
-          },
-          "defaultConfiguration": "production"
-        },
-        "serve": {
-          "builder": "@angular-architects/native-federation:build",
-          "options": {
-            "target": "shell:serve-original:development",
-            "rebuildDelay": 500,
-            "dev": true,
-            "cacheExternalArtifacts": false,
-            "port": 0
-          }
-        },
-        "test": {
-          "builder": "@angular/build:unit-test",
-          "options": {
-            "buildTarget": "shell:esbuild:development",
-            "setupFiles": ["testing/reset-browser-state.ts"]
-          }
-        },
-        "esbuild": {
           "builder": "@angular/build:application",
           "options": {
-            "browser": "projects/shell/src/main.ts",
-            "tsConfig": "projects/shell/tsconfig.app.json",
+            "browser": "projects/site/src/main.ts",
+            "tsConfig": "projects/site/tsconfig.app.json",
             "assets": [
               {
                 "glob": "**/*",
-                "input": "projects/shell/public"
+                "input": "projects/site/public"
               },
               {
                 "glob": "apply-saved-preferences.js",
                 "input": "design-tokens"
+              },
+              {
+                "glob": "**/*",
+                "input": "projects/feature-blog/snapshot/images",
+                "output": "snapshot-images",
+                "ignore": [".gitkeep"]
               }
             ],
             "styles": ["projects/ui/styles/site.css"],
-            "polyfills": ["es-module-shims"]
+            "outputPath": "dist/app"
           },
           "configurations": {
             "production": {
@@ -86,117 +61,26 @@
           },
           "defaultConfiguration": "production"
         },
-        "serve-original": {
+        "serve": {
           "builder": "@angular/build:dev-server",
           "configurations": {
             "production": {
-              "buildTarget": "shell:esbuild:production"
+              "buildTarget": "site:build:production"
             },
             "development": {
-              "buildTarget": "shell:esbuild:development"
+              "buildTarget": "site:build:development"
             }
           },
           "defaultConfiguration": "development",
           "options": {
-            "port": 4200,
-            "proxyConfig": "projects/shell/proxy.dev.json"
-          }
-        }
-      }
-    },
-    "mfe-about": {
-      "projectType": "application",
-      "schematics": {},
-      "root": "projects/mfe-about",
-      "sourceRoot": "projects/mfe-about/src",
-      "prefix": "about",
-      "architect": {
-        "build": {
-          "builder": "@angular-architects/native-federation:build",
-          "options": {},
-          "configurations": {
-            "production": {
-              "target": "mfe-about:esbuild:production"
-            },
-            "development": {
-              "target": "mfe-about:esbuild:development",
-              "dev": true
-            }
-          },
-          "defaultConfiguration": "production"
-        },
-        "serve": {
-          "builder": "@angular-architects/native-federation:build",
-          "options": {
-            "target": "mfe-about:serve-original:development",
-            "rebuildDelay": 500,
-            "dev": true,
-            "cacheExternalArtifacts": false,
-            "port": 0
+            "port": 4200
           }
         },
         "test": {
           "builder": "@angular/build:unit-test",
           "options": {
-            "buildTarget": "mfe-about:esbuild:development",
+            "buildTarget": "site:build:development",
             "setupFiles": ["testing/reset-browser-state.ts"]
-          }
-        },
-        "esbuild": {
-          "builder": "@angular/build:application",
-          "options": {
-            "browser": "projects/mfe-about/src/main.ts",
-            "tsConfig": "projects/mfe-about/tsconfig.app.json",
-            "assets": [
-              {
-                "glob": "**/*",
-                "input": "projects/mfe-about/public"
-              },
-              {
-                "glob": "apply-saved-preferences.js",
-                "input": "design-tokens"
-              }
-            ],
-            "styles": ["projects/ui/styles/site.css"],
-            "polyfills": ["es-module-shims"]
-          },
-          "configurations": {
-            "production": {
-              "budgets": [
-                {
-                  "type": "initial",
-                  "maximumWarning": "500kB",
-                  "maximumError": "1MB"
-                },
-                {
-                  "type": "anyComponentStyle",
-                  "maximumWarning": "4kB",
-                  "maximumError": "8kB"
-                }
-              ],
-              "outputHashing": "all"
-            },
-            "development": {
-              "optimization": false,
-              "extractLicenses": false,
-              "sourceMap": true
-            }
-          },
-          "defaultConfiguration": "production"
-        },
-        "serve-original": {
-          "builder": "@angular/build:dev-server",
-          "configurations": {
-            "production": {
-              "buildTarget": "mfe-about:esbuild:production"
-            },
-            "development": {
-              "buildTarget": "mfe-about:esbuild:development"
-            }
-          },
-          "defaultConfiguration": "development",
-          "options": {
-            "port": 4201
           }
         }
       }
@@ -279,202 +163,50 @@
         }
       }
     },
-    "mfe-projects": {
-      "projectType": "application",
-      "schematics": {},
-      "root": "projects/mfe-projects",
-      "sourceRoot": "projects/mfe-projects/src",
-      "prefix": "projects",
+    "feature-about": {
+      "projectType": "library",
+      "root": "projects/feature-about",
+      "sourceRoot": "projects/feature-about/src",
+      "prefix": "about",
       "architect": {
-        "build": {
-          "builder": "@angular-architects/native-federation:build",
-          "options": {},
-          "configurations": {
-            "production": {
-              "target": "mfe-projects:esbuild:production"
-            },
-            "development": {
-              "target": "mfe-projects:esbuild:development",
-              "dev": true
-            }
-          },
-          "defaultConfiguration": "production"
-        },
-        "serve": {
-          "builder": "@angular-architects/native-federation:build",
-          "options": {
-            "target": "mfe-projects:serve-original:development",
-            "rebuildDelay": 500,
-            "dev": true,
-            "cacheExternalArtifacts": false,
-            "port": 0
-          }
-        },
         "test": {
           "builder": "@angular/build:unit-test",
           "options": {
-            "buildTarget": "mfe-projects:esbuild:development",
-            "setupFiles": ["testing/reset-browser-state.ts"]
-          }
-        },
-        "esbuild": {
-          "builder": "@angular/build:application",
-          "options": {
-            "browser": "projects/mfe-projects/src/main.ts",
-            "tsConfig": "projects/mfe-projects/tsconfig.app.json",
-            "assets": [
-              {
-                "glob": "**/*",
-                "input": "projects/mfe-projects/public"
-              },
-              {
-                "glob": "apply-saved-preferences.js",
-                "input": "design-tokens"
-              }
-            ],
-            "styles": ["projects/ui/styles/site.css"],
-            "polyfills": ["es-module-shims"]
-          },
-          "configurations": {
-            "production": {
-              "budgets": [
-                {
-                  "type": "initial",
-                  "maximumWarning": "500kB",
-                  "maximumError": "1MB"
-                },
-                {
-                  "type": "anyComponentStyle",
-                  "maximumWarning": "4kB",
-                  "maximumError": "8kB"
-                }
-              ],
-              "outputHashing": "all"
-            },
-            "development": {
-              "optimization": false,
-              "extractLicenses": false,
-              "sourceMap": true
-            }
-          },
-          "defaultConfiguration": "production"
-        },
-        "serve-original": {
-          "builder": "@angular/build:dev-server",
-          "configurations": {
-            "production": {
-              "buildTarget": "mfe-projects:esbuild:production"
-            },
-            "development": {
-              "buildTarget": "mfe-projects:esbuild:development"
-            }
-          },
-          "defaultConfiguration": "development",
-          "options": {
-            "port": 4202
+            "tsConfig": "projects/feature-about/tsconfig.spec.json",
+            "setupFiles": ["testing/reset-browser-state.ts"],
+            "buildTarget": "site:build:development"
           }
         }
       }
     },
-    "mfe-blog": {
-      "projectType": "application",
-      "schematics": {},
-      "root": "projects/mfe-blog",
-      "sourceRoot": "projects/mfe-blog/src",
-      "prefix": "blog",
+    "feature-projects": {
+      "projectType": "library",
+      "root": "projects/feature-projects",
+      "sourceRoot": "projects/feature-projects/src",
+      "prefix": "projects",
       "architect": {
-        "build": {
-          "builder": "@angular-architects/native-federation:build",
-          "options": {},
-          "configurations": {
-            "production": {
-              "target": "mfe-blog:esbuild:production"
-            },
-            "development": {
-              "target": "mfe-blog:esbuild:development",
-              "dev": true
-            }
-          },
-          "defaultConfiguration": "production"
-        },
-        "serve": {
-          "builder": "@angular-architects/native-federation:build",
-          "options": {
-            "target": "mfe-blog:serve-original:development",
-            "rebuildDelay": 500,
-            "dev": true,
-            "cacheExternalArtifacts": false,
-            "port": 0
-          }
-        },
         "test": {
           "builder": "@angular/build:unit-test",
           "options": {
-            "buildTarget": "mfe-blog:esbuild:development",
-            "setupFiles": ["testing/reset-browser-state.ts"]
+            "tsConfig": "projects/feature-projects/tsconfig.spec.json",
+            "setupFiles": ["testing/reset-browser-state.ts"],
+            "buildTarget": "site:build:development"
           }
-        },
-        "esbuild": {
-          "builder": "@angular/build:application",
+        }
+      }
+    },
+    "feature-blog": {
+      "projectType": "library",
+      "root": "projects/feature-blog",
+      "sourceRoot": "projects/feature-blog/src",
+      "prefix": "blog",
+      "architect": {
+        "test": {
+          "builder": "@angular/build:unit-test",
           "options": {
-            "browser": "projects/mfe-blog/src/main.ts",
-            "tsConfig": "projects/mfe-blog/tsconfig.app.json",
-            "assets": [
-              {
-                "glob": "**/*",
-                "input": "projects/mfe-blog/public"
-              },
-              {
-                "glob": "apply-saved-preferences.js",
-                "input": "design-tokens"
-              },
-              {
-                "glob": "**/*",
-                "input": "projects/mfe-blog/snapshot/images",
-                "output": "snapshot-images",
-                "ignore": [".gitkeep"]
-              }
-            ],
-            "styles": ["projects/ui/styles/site.css"],
-            "polyfills": ["es-module-shims"]
-          },
-          "configurations": {
-            "production": {
-              "budgets": [
-                {
-                  "type": "initial",
-                  "maximumWarning": "500kB",
-                  "maximumError": "1MB"
-                },
-                {
-                  "type": "anyComponentStyle",
-                  "maximumWarning": "4kB",
-                  "maximumError": "8kB"
-                }
-              ],
-              "outputHashing": "all"
-            },
-            "development": {
-              "optimization": false,
-              "extractLicenses": false,
-              "sourceMap": true
-            }
-          },
-          "defaultConfiguration": "production"
-        },
-        "serve-original": {
-          "builder": "@angular/build:dev-server",
-          "configurations": {
-            "production": {
-              "buildTarget": "mfe-blog:esbuild:production"
-            },
-            "development": {
-              "buildTarget": "mfe-blog:esbuild:development"
-            }
-          },
-          "defaultConfiguration": "development",
-          "options": {
-            "port": 4203
+            "tsConfig": "projects/feature-blog/tsconfig.spec.json",
+            "setupFiles": ["testing/reset-browser-state.ts"],
+            "buildTarget": "site:build:development"
           }
         }
       }

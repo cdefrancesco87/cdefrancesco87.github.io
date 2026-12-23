@@ -1,7 +1,6 @@
 /*
  * The site's single style entry point: tokens, fonts, Tailwind and the
- * PrimeNG bridge. In the integrated site only the shell loads it; a remote
- * running standalone loads this same file, so both look identical.
+ * PrimeNG bridge.
  */
 
 /* Cascade order: PrimeNG sits below Tailwind utilities, so utilities win. */
@@ -13,8 +12,8 @@
 @import 'tailwindcss';
 @import 'tailwindcss-primeui';
 
-/* Scan every project, so classes used by libraries and remotes are generated
-   even though only the shell builds this file. */
+/* Scan every project, so classes used by libraries and sections are generated
+   even though only the site builds this file. */
 @source '../../';
 
 /* One switch for everything: data-theme on <html>. */

@@ -1,0 +1,10 @@
+/* Type-checks the section's sources for the editor and ESLint; the site's build compiles them. */
+{
+  "extends": "../../tsconfig.json",
+  "compilerOptions": {
+    "outDir": "../../out-tsc/lib",
+    "types": []
+  },
+  "include": ["src/**/*.ts"],
+  "exclude": ["**/*.spec.ts"]
+}

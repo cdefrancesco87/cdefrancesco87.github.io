@@ -4,7 +4,7 @@
  * theme both read these variables; nothing else defines a colour.
  *
  * The theme is chosen by data-theme on <html> ("light" or "dark"), set before
- * first paint by the inline script in the shell's index.html.
+ * first paint by the inline script in the site's index.html.
  * Text/background pairs meet WCAG 2.2 AA (4.5:1) in both themes.
  */
 

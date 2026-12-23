@@ -8,7 +8,7 @@ holds the content model as code.
 1. Locales: **Italian (`it`)** as default; **English (`en`)** with _Allow empty fields for
    this locale_ on and **no fallback**, so an Italian-only article can be published and
    never shows Italian text as English. The codes must match `CONTENTFUL_LOCALES` in
-   `projects/mfe-blog/src/app/articles/contentful-config.ts`.
+   `projects/feature-blog/src/lib/articles/contentful-config.ts`.
 2. Run the migration with a **management token** (create it in Settings → CMA tokens, use it
    locally, never commit or store it in the repo):
 
