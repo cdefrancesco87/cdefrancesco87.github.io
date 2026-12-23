@@ -1,9 +1,10 @@
 import { expect, test, type Page } from '@playwright/test';
 
 // The micro frontend version once loaded about 400 scripts before the first
-// paint (ADR 0007), then 57. This budget catches a change that brings many
-// small scripts back; raise it only on purpose, with a new measurement.
-const SCRIPT_BUDGET = 15;
+// paint (ADR 0007), then 57; the prerendered single app loads 7. This budget
+// (the measured value plus 20%) catches a change that brings many small
+// scripts back; raise it only on purpose, with a new measurement.
+const SCRIPT_BUDGET = 8;
 
 test('the home page loads within the script budget', async ({ page }) => {
   const scripts: string[] = [];
