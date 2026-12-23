@@ -37,6 +37,11 @@ const forbidden = [
   ['projects/mfe-about/src/app/page.ts', "import { x } from '../../../mfe-projects/src/app/x';"],
   ['projects/shell/src/app/app.ts', "import { x } from '../../../ui/src/lib/button';"],
   ['projects/ui/src/lib/button.ts', "import { x } from '../../../core/src/lib/model';"],
+  ['projects/shell/src/app/app.ts', "import { ButtonModule } from 'primeng/button';"],
+  ['projects/mfe-blog/src/app/page.ts', "import { providePrimeNG } from 'primeng/config';"],
+  ['projects/core/src/lib/x.ts', "import { SelectButton } from 'primeng/selectbutton';"],
+  ['content/person.ts', "import Aura from '@primeuix/themes/aura';"],
+  ['projects/mfe-about/src/app/page.ts', "import { definePreset } from '@primeuix/themes';"],
 ];
 
 const allowed = [
@@ -55,6 +60,9 @@ const allowed = [
   ['projects/shell/src/app/app.ts', "import { x } from './shell/layout';"],
   ['projects/ui/src/lib/card.ts', "import { x } from './core/src/x';"],
   ['projects/mfe-about/src/app/page.ts', "import { x } from './mfe-widgets/x';"],
+  ['projects/ui/src/lib/choice.ts', "import { SelectButton } from 'primeng/selectbutton';"],
+  ['projects/ui/src/lib/theme/preset.ts', "import Aura from '@primeuix/themes/aura';"],
+  ['projects/shell/src/app/app.ts', "import { x } from './primeng-free';"],
 ];
 
 describe('import boundaries', () => {
