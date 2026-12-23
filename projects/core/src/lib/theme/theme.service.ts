@@ -1,4 +1,14 @@
-import { DestroyRef, DOCUMENT, Injectable, computed, effect, inject, signal } from '@angular/core';
+import {
+  DestroyRef,
+  DOCUMENT,
+  Injectable,
+  PLATFORM_ID,
+  computed,
+  effect,
+  inject,
+  signal,
+} from '@angular/core';
+import { isPlatformBrowser } from '@angular/common';
 import { readStoredChoice, storeChoice } from '../storage/stored-choice';
 
 /** The colour theme applied to the page. */
@@ -41,7 +51,9 @@ export class ThemeService {
   });
 
   constructor() {
-    this.followSystemTheme();
+    // Prerendering runs in Node, without matchMedia: the page is built with
+    // the light theme and the inline head script applies the real one.
+    if (isPlatformBrowser(inject(PLATFORM_ID))) this.followSystemTheme();
     effect(() => {
       this.root.setAttribute('data-theme', this.theme());
     });
