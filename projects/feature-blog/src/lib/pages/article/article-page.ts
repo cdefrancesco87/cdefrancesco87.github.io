@@ -12,6 +12,7 @@ import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { asyncValue, LanguageService, type Language } from '@portfolio/core';
 import { RichText, TagList, PageIntro } from '@portfolio/ui';
 import { ARTICLE_SOURCE } from '../../articles/article-source';
+import { resolvedArticles } from '../../articles/resolved-articles';
 import { BLOG_TEXTS } from '../../data/blog-texts';
 import { articleDate, findBySlug, tagLabel } from '../article-view';
 import { BlogUnavailable } from '../blog-unavailable/blog-unavailable';
@@ -32,7 +33,10 @@ export class ArticlePage {
   private readonly source = inject(ARTICLE_SOURCE);
   private readonly route = inject(ActivatedRoute);
   private readonly router = inject(Router);
-  protected readonly collection = asyncValue(() => this.source.list());
+  protected readonly collection = asyncValue(
+    () => this.source.list(),
+    resolvedArticles(this.route),
+  );
   private readonly slug = signal<string | null>(null);
 
   protected readonly found = computed(() =>

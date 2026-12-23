@@ -15,9 +15,13 @@ export interface AsyncValue<T> {
  * Loads `load()` into signals. Plays the role of Angular's resource(), which
  * is still experimental in Angular 21 and so not allowed here (ADR 0006).
  * Only the latest load counts: an older one finishing late is ignored.
+ * Given `settled` (e.g. from a route resolver), it starts from that outcome
+ * and does not load until `reload()`.
  */
-export function asyncValue<T>(load: () => Promise<T>): AsyncValue<T> {
-  const state = signal<{ status: AsyncStatus; value?: T; error?: unknown }>({ status: 'loading' });
+export function asyncValue<T>(load: () => Promise<T>, settled?: Settled<T>): AsyncValue<T> {
+  const state = signal<{ status: AsyncStatus; value?: T; error?: unknown }>(
+    settled ?? { status: 'loading' },
+  );
   let latest = 0;
   const reload = () => {
     const attempt = ++latest;
@@ -31,11 +35,24 @@ export function asyncValue<T>(load: () => Promise<T>): AsyncValue<T> {
       },
     );
   };
-  reload();
+  if (!settled) reload();
   return {
     status: computed(() => state().status),
     value: computed(() => state().value),
     error: computed(() => state().error),
     reload,
   };
+}
+
+/** The outcome of a finished load. */
+export type Settled<T> =
+  | { readonly status: 'ready'; readonly value: T }
+  | { readonly status: 'error'; readonly error: unknown };
+
+/** Waits for `promise` and gives its outcome; never rejects. */
+export function settle<T>(promise: Promise<T>): Promise<Settled<T>> {
+  return promise.then(
+    (value): Settled<T> => ({ status: 'ready', value }),
+    (error: unknown): Settled<T> => ({ status: 'error', error }),
+  );
 }

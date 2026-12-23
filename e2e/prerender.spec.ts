@@ -1,7 +1,8 @@
 import { expect, test } from '@playwright/test';
 
-// Every static page ships its content in the HTML (tools/prerender-site.mjs),
-// so it is visible as soon as the HTML arrives, before any JavaScript runs.
+// Every static page ships its content in the HTML (prerendered at build time,
+// see app.routes.server.ts), so it is visible as soon as the HTML arrives,
+// before any JavaScript runs.
 const PAGES = [
   { path: '/', heading: 'Claudio De Francesco', title: 'Claudio De Francesco' },
   { path: '/about/', heading: 'Chi sono', title: 'Chi sono · Claudio De Francesco' },
@@ -11,7 +12,11 @@ const PAGES = [
     heading: 'Questo portfolio',
     title: 'Questo portfolio · Claudio De Francesco',
   },
+  { path: '/blog/', heading: 'Blog', title: 'Blog · Claudio De Francesco' },
 ];
+
+// Shown by the blog while its articles load; never part of a finished page.
+const BLOG_LOADING = 'Caricamento degli articoli';
 
 test.describe('without JavaScript', () => {
   test.use({ javaScriptEnabled: false });
@@ -24,6 +29,13 @@ test.describe('without JavaScript', () => {
       await expect(page).toHaveTitle(title);
     });
   }
+
+  test('/blog/ ships its articles, not the loading placeholder', async ({ page }) => {
+    await page.goto('/blog/');
+
+    await expect(page.getByRole('heading', { level: 1, name: 'Blog' })).toBeVisible();
+    await expect(page.getByText(BLOG_LOADING)).toHaveCount(0);
+  });
 });
 
 // Samples the page at every animation frame, that is before every paint, and
@@ -59,4 +71,29 @@ test.describe('when the app starts', () => {
       expect(frames.missing).toBe(0);
     });
   }
+});
+
+test('the blog never shows its loading placeholder while the app starts', async ({ page }) => {
+  await page.addInitScript((loading) => {
+    const record = { frames: 0, loading: 0 };
+    Object.assign(window, { __frames: record });
+    const sample = (): void => {
+      if (document.readyState !== 'loading') {
+        record.frames++;
+        if (document.querySelector('main')?.textContent.includes(loading)) record.loading++;
+      }
+      requestAnimationFrame(sample);
+    };
+    requestAnimationFrame(sample);
+  }, BLOG_LOADING);
+
+  await page.goto('/blog/');
+  await page.waitForLoadState('networkidle');
+  await expect(page.locator('app-root[ng-version]')).toBeAttached();
+
+  const frames = await page.evaluate(
+    () => (window as unknown as { __frames: { frames: number; loading: number } }).__frames,
+  );
+  expect(frames.frames).toBeGreaterThan(0);
+  expect(frames.loading).toBe(0);
 });
