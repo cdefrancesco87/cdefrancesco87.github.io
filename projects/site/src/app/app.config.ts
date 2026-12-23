@@ -2,12 +2,17 @@ import { ApplicationConfig, provideBrowserGlobalErrorListeners } from '@angular/
 import { provideRouter, TitleStrategy, withInMemoryScrolling } from '@angular/router';
 import { providePortfolioTheme } from '@portfolio/ui';
 import { routes } from './app.routes';
+import { withFullPageLoadOnNavigationError } from './navigation/full-page-load-on-error';
 import { TranslatedTitleStrategy } from './title/translated-title-strategy';
 
 export const appConfig: ApplicationConfig = {
   providers: [
     provideBrowserGlobalErrorListeners(),
-    provideRouter(routes, withInMemoryScrolling({ scrollPositionRestoration: 'top' })),
+    provideRouter(
+      routes,
+      withInMemoryScrolling({ scrollPositionRestoration: 'top' }),
+      withFullPageLoadOnNavigationError(),
+    ),
     { provide: TitleStrategy, useClass: TranslatedTitleStrategy },
     providePortfolioTheme(),
   ],
