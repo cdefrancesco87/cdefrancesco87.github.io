@@ -3,10 +3,3 @@ allowBuilds:
   esbuild: true
   lmdb: true
   msgpackr-extract: true
-
-# Native Federation reads the package.json of every package imported by the
-# shared workspace libraries from the top-level node_modules. @portfolio/ui
-# bundles PrimeNG, whose own dependencies (@primeuix/*) pnpm does not hoist by
-# default: without this the build warns "No meta data found for shared lib".
-publicHoistPattern:
-  - '@primeuix/*'
