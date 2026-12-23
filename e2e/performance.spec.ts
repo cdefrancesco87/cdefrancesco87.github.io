@@ -1,4 +1,4 @@
-import { expect, test } from '@playwright/test';
+import { expect, test, type Page } from '@playwright/test';
 
 // The micro frontend version once loaded about 400 scripts before the first
 // paint (ADR 0007), then 57. This budget catches a change that brings many
@@ -18,8 +18,9 @@ test('the home page loads within the script budget', async ({ page }) => {
   expect(scripts.length).toBeLessThanOrEqual(SCRIPT_BUDGET);
 });
 
-// The PrimeNG theme must be applied to the components on the page.
-test('the PrimeNG theme styles the site header', async ({ page }) => {
+// The PrimeNG theme must be applied to the components on the page, also in the
+// prerendered HTML, before any script runs.
+async function expectThemedHeader(page: Page): Promise<void> {
   await page.goto('/');
   const switchGroup = page.locator('.p-selectbutton').first();
   await expect(switchGroup).toBeVisible();
@@ -28,4 +29,16 @@ test('the PrimeNG theme styles the site header', async ({ page }) => {
     getComputedStyle(document.documentElement).getPropertyValue('--p-primary-color').trim(),
   );
   expect(primaryColor).not.toBe('');
+}
+
+test('the PrimeNG theme styles the site header', async ({ page }) => {
+  await expectThemedHeader(page);
+});
+
+test.describe('without JavaScript', () => {
+  test.use({ javaScriptEnabled: false });
+
+  test('the prerendered page already carries the PrimeNG theme', async ({ page }) => {
+    await expectThemedHeader(page);
+  });
 });
