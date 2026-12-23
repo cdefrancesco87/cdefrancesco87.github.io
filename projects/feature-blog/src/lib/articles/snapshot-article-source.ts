@@ -3,10 +3,15 @@ import { withImageUrls } from './article-images';
 import type { ArticleCollection, ArticleSource } from './article-source';
 import { parseSnapshot } from './snapshot';
 
-/** Loads the raw snapshot; a lazy chunk, fetched only when the blog needs it. */
+/** Loads the raw snapshot file; a lazy chunk, fetched only when the blog needs it. */
+export function loadSnapshotFile(): Promise<unknown> {
+  return import('../../../snapshot/articles.json').then((module) => module.default);
+}
+
+/** The snapshot loader used by {@link SnapshotArticleSource}; replaced in tests. */
 export const SNAPSHOT_LOADER = new InjectionToken<() => Promise<unknown>>('SNAPSHOT_LOADER', {
   providedIn: 'root',
-  factory: () => () => import('../../../snapshot/articles.json').then((module) => module.default),
+  factory: () => loadSnapshotFile,
 });
 
 /**

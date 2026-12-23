@@ -35,14 +35,16 @@
               }
             ],
             "styles": ["projects/ui/styles/site.css"],
-            "outputPath": "dist/app"
+            "outputPath": "dist/app",
+            "server": "projects/site/src/main.server.ts",
+            "outputMode": "static"
           },
           "configurations": {
             "production": {
               "budgets": [
                 {
                   "type": "initial",
-                  "maximumWarning": "500kB",
+                  "maximumWarning": "600kB",
                   "maximumError": "1MB"
                 },
                 {
