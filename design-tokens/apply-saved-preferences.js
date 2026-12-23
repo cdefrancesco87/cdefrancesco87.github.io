@@ -1,6 +1,8 @@
 /*
  * Runs synchronously in <head>, before first paint, so the page never flashes
- * the wrong theme or language. Plain script, no framework. Keys and values
+ * the wrong theme, and <html lang> names the visitor's language from the
+ * start. The prerendered text is Italian: a visitor who chose English sees it
+ * switch once the app starts. Plain script, no framework. Keys and values
  * must match ThemeService and LanguageService in @portfolio/core, which take
  * over once the app starts.
  */

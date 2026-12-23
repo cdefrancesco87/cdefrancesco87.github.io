@@ -44,13 +44,19 @@ export class LanguageService {
   readonly language = signal<Language>(DEFAULT_LANGUAGE);
 
   constructor() {
+    const browser = isPlatformBrowser(inject(PLATFORM_ID));
+    // In the browser <html lang> already holds the saved language (set by the
+    // head script): it is left alone until the app shows that language too.
+    const showsSavedLanguage = signal(!browser);
     effect(() => {
-      this.root.lang = this.language();
+      const language = this.language();
+      if (showsSavedLanguage()) this.root.lang = language;
     });
     // Prerendered pages always use the default language.
-    if (isPlatformBrowser(inject(PLATFORM_ID))) {
+    if (browser) {
       afterNextRender(() => {
         this.applySavedLanguage();
+        showsSavedLanguage.set(true);
       });
     }
   }
