@@ -1,7 +1,9 @@
 import { ChangeDetectionStrategy, Component, computed, inject } from '@angular/core';
+import { ActivatedRoute } from '@angular/router';
 import { asyncValue, LanguageService } from '@portfolio/core';
 import { LinkCard, PageIntro } from '@portfolio/ui';
 import { ARTICLE_SOURCE } from '../../articles/article-source';
+import { resolvedArticles } from '../../articles/resolved-articles';
 import { BLOG_TEXTS } from '../../data/blog-texts';
 import { articleDate, tagLabel, versionFor } from '../article-view';
 import { BlogUnavailable } from '../blog-unavailable/blog-unavailable';
@@ -17,7 +19,10 @@ export class ArticleListPage {
   protected readonly texts = BLOG_TEXTS;
   protected readonly language = inject(LanguageService).language;
   private readonly source = inject(ARTICLE_SOURCE);
-  protected readonly collection = asyncValue(() => this.source.list());
+  protected readonly collection = asyncValue(
+    () => this.source.list(),
+    resolvedArticles(inject(ActivatedRoute)),
+  );
 
   protected readonly savedOn = computed(() => {
     const savedAt = this.collection.value()?.savedAt;

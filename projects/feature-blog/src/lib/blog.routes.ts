@@ -2,6 +2,7 @@ import { inject } from '@angular/core';
 import type { ActivatedRouteSnapshot, ResolveFn, Routes } from '@angular/router';
 import { PAGE_TITLE_KEY, withPageTitle, type Translation } from '@portfolio/core';
 import { ARTICLE_SOURCE } from './articles/article-source';
+import { ARTICLES_KEY, resolveArticles } from './articles/resolved-articles';
 import { SnapshotArticleSource } from './articles/snapshot-article-source';
 import { BLOG_TEXTS } from './data/blog-texts';
 import { ArticlePage } from './pages/article/article-page';
@@ -28,6 +29,7 @@ export const routes: Routes = [
   {
     path: '',
     providers: [{ provide: ARTICLE_SOURCE, useExisting: SnapshotArticleSource }],
+    resolve: { [ARTICLES_KEY]: resolveArticles },
     children: [
       { path: '', component: ArticleListPage, data: withPageTitle(BLOG_TEXTS.title) },
       { path: ':slug', component: ArticlePage, resolve: { [PAGE_TITLE_KEY]: articlePageTitle } },
