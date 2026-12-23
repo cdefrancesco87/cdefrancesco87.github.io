@@ -1,6 +1,6 @@
 # 0007. Share only real singletons through federation
 
-- Status: accepted
+- Status: superseded by 0008
 - Date: 2026-12-23
 - Amends: 0003 (sharing configuration)
 

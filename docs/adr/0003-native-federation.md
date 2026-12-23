@@ -1,6 +1,6 @@
 # 0003. Native Federation on the esbuild builder
 
-- Status: accepted
+- Status: superseded by 0008
 - Date: 2026-12-22
 
 ## Context
