@@ -3,9 +3,9 @@
   "version": "0.0.0",
   "scripts": {
     "ng": "ng",
-    "start": "ng serve mfe-about & ng serve mfe-projects & ng serve mfe-blog & ng serve shell",
-    "build": "ng build shell && ng build mfe-about && ng build mfe-projects && ng build mfe-blog && node tools/assemble-site.mjs",
-    "test": "ng test core --watch=false --configuration ci && ng test ui --watch=false --configuration ci && ng test shell --watch=false && ng test mfe-about --watch=false && ng test mfe-projects --watch=false && ng test mfe-blog --watch=false",
+    "start": "ng serve site",
+    "build": "ng build site && node tools/assemble-site.mjs",
+    "test": "ng test core --watch=false --configuration ci && ng test ui --watch=false --configuration ci && ng test site --watch=false && ng test feature-about --watch=false && ng test feature-projects --watch=false && ng test feature-blog --watch=false",
     "test:tools": "node --test tools/*.test.mjs contentful/**/*.test.mjs",
     "lint": "eslint .",
     "format": "prettier --write .",
@@ -19,7 +19,6 @@
   "private": true,
   "packageManager": "pnpm@12.18.0",
   "dependencies": {
-    "@angular-architects/native-federation": "21.2.6",
     "@angular/cdk": "21.2.14",
     "@angular/common": "^21.2.0",
     "@angular/compiler": "^21.2.0",
@@ -30,14 +29,11 @@
     "@fontsource-variable/geist": "5.3.1",
     "@fontsource-variable/geist-mono": "5.3.1",
     "@primeuix/themes": "2.0.3",
-    "@softarc/native-federation-runtime": "3.5.6",
-    "es-module-shims": "^1.5.12",
     "primeng": "21.1.10",
     "rxjs": "~7.8.0",
     "tslib": "^2.3.0"
   },
   "devDependencies": {
-    "@angular-devkit/build-angular": "^21.2.34",
     "@angular-eslint/builder": "21.4.0",
     "@angular/build": "^21.2.34",
     "@angular/cli": "^21.2.34",
