@@ -23,8 +23,8 @@ Option 2, version 21.2.6 (matches Angular 21, see 0001).
 - The shell reads `federation.manifest.json`; remotes are listed with their path on the
   site (`/mfe-about/remoteEntry.json`), so there are no localhost URLs in production.
 - `federation.shared.js` is the one sharing configuration used by the shell and every
-  remote: `shareAll` as strict singletons, plus `@primeuix/themes` with `resolveGlob`
-  (its presets are exported through a `./*` wildcard).
+  remote, with strict singletons. It originally used `shareAll`, plus `@primeuix/themes`
+  with `resolveGlob`; 0007 replaced both with an explicit list (Angular and RxJS).
 - pnpm does not hoist transitive packages, which the federation build looks for in the
   top-level `node_modules`: `@primeuix/*` is publicly hoisted (`pnpm-workspace.yaml`)
   and `@softarc/native-federation-runtime` is a direct dependency.
