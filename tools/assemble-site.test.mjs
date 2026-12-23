@@ -1,67 +1,76 @@
 // Verifies the GitHub Pages artifact layout produced by assemble-site.mjs.
 import assert from 'node:assert/strict';
-import { existsSync, mkdirSync, mkdtempSync, readFileSync, writeFileSync } from 'node:fs';
+import { existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { describe, it } from 'node:test';
-import {
-  assembleSite,
-  loadContent,
-  snapshotArticleSlugs,
-  staticRoutes,
-  withHead,
-} from './assemble-site.mjs';
+import { assembleSite, loadContent, withDescription, withHead } from './assemble-site.mjs';
 
+const page = (title) =>
+  `<html><head><title>${title}</title><meta name="description" content="Portfolio" /></head></html>`;
+
+// The prerendered build: one page per static route, plus the page that only
+// starts the app in the browser.
 function fakeDist() {
   const dist = mkdtempSync(join(tmpdir(), 'dist-'));
-  mkdirSync(join(dist, 'app', 'browser'), { recursive: true });
-  writeFileSync(
-    join(dist, 'app', 'browser', 'index.html'),
-    '<html><head><title>Portfolio</title><meta name="description" content="Portfolio" /></head></html>',
-  );
-  writeFileSync(join(dist, 'app', 'browser', 'main.js'), 'app');
+  const browser = join(dist, 'app', 'browser');
+  mkdirSync(join(browser, 'about'), { recursive: true });
+  writeFileSync(join(browser, 'index.html'), page('Ada Lovelace'));
+  writeFileSync(join(browser, 'about', 'index.html'), page('About · Ada Lovelace'));
+  writeFileSync(join(browser, 'index.csr.html'), page('Portfolio'));
+  writeFileSync(join(browser, 'main.js'), 'app');
   return dist;
 }
 
 const options = (dist) => ({
   app: join(dist, 'app', 'browser'),
   output: join(dist, 'site'),
-  routes: ['about', 'blog/:slug'],
   head: { title: 'Ada Lovelace', description: 'Engineer & "analyst" <maths>' },
 });
 
-const EXPECTED_INDEX =
-  '<html><head><title>Ada Lovelace</title><meta name="description" content="Engineer &amp; &quot;analyst&quot; &lt;maths&gt;" /></head></html>';
+const DESCRIPTION =
+  '<meta name="description" content="Engineer &amp; &quot;analyst&quot; &lt;maths&gt;" />';
+const read = (dist, ...path) => readFileSync(join(dist, 'site', ...path), 'utf8');
 
 describe('assembleSite', () => {
   it('puts the built app at the root of the site', async () => {
     const dist = fakeDist();
     await assembleSite(options(dist));
 
-    assert.equal(readFileSync(join(dist, 'site', 'main.js'), 'utf8'), 'app');
+    assert.equal(read(dist, 'main.js'), 'app');
   });
 
-  it('adds .nojekyll and a 404.html fallback that starts the app', async () => {
+  it('keeps the title of every prerendered page and writes the site description', async () => {
+    const dist = fakeDist();
+    await assembleSite(options(dist));
+
+    assert.equal(
+      read(dist, 'about', 'index.html'),
+      `<html><head><title>About · Ada Lovelace</title>${DESCRIPTION}</head></html>`,
+    );
+    assert.equal(
+      read(dist, 'index.html'),
+      `<html><head><title>Ada Lovelace</title>${DESCRIPTION}</head></html>`,
+    );
+  });
+
+  // Unknown paths get 404.html: it must start the app, never show another page.
+  it('serves the page that only starts the app as 404.html, with the site title', async () => {
+    const dist = fakeDist();
+    await assembleSite(options(dist));
+
+    assert.equal(
+      read(dist, '404.html'),
+      `<html><head><title>Ada Lovelace</title>${DESCRIPTION}</head></html>`,
+    );
+    assert.equal(existsSync(join(dist, 'site', 'index.csr.html')), false);
+  });
+
+  it('adds .nojekyll', async () => {
     const dist = fakeDist();
     await assembleSite(options(dist));
 
     assert.ok(existsSync(join(dist, 'site', '.nojekyll')));
-    assert.equal(readFileSync(join(dist, 'site', '404.html'), 'utf8'), EXPECTED_INDEX);
-  });
-
-  it('gives each static route its own index.html, so deep links answer 200', async () => {
-    const dist = fakeDist();
-    await assembleSite(options(dist));
-
-    assert.equal(readFileSync(join(dist, 'site', 'about', 'index.html'), 'utf8'), EXPECTED_INDEX);
-    assert.equal(existsSync(join(dist, 'site', 'blog')), false, 'parameterised routes are skipped');
-  });
-
-  it('writes the site title and description, escaped, into every entry page', async () => {
-    const dist = fakeDist();
-    await assembleSite(options(dist));
-
-    assert.equal(readFileSync(join(dist, 'site', 'index.html'), 'utf8'), EXPECTED_INDEX);
   });
 
   it('replaces a previous artifact entirely', async () => {
@@ -80,6 +89,13 @@ describe('assembleSite', () => {
       assembleSite({ ...options(dist), app: join(dist, 'missing', 'browser') }),
       /missing/,
     );
+  });
+
+  it('fails when the app was built without prerendering', async () => {
+    const dist = fakeDist();
+    rmSync(join(dist, 'app', 'browser', 'index.csr.html'));
+
+    await assert.rejects(assembleSite(options(dist)), /index\.csr\.html/);
   });
 });
 
@@ -104,35 +120,16 @@ describe('withHead', () => {
   });
 });
 
+describe('withDescription', () => {
+  it('fails loudly when the page has no description to replace', () => {
+    assert.throws(() => withDescription('<title>x</title>', 'B'), /description/);
+  });
+});
+
 describe('loadContent', () => {
   it('loads the typed content, aliases resolved, on any Node 22', async () => {
     const { PERSON, PROJECT_SLUGS } = await loadContent();
     assert.equal(typeof PERSON.givenName, 'string');
     assert.ok(PROJECT_SLUGS.length > 0);
-  });
-});
-
-describe('snapshotArticleSlugs', () => {
-  it('lists the slugs of every saved article in both languages', () => {
-    const snapshot = {
-      articles: [
-        { versions: { it: { slug: 'ciao' }, en: { slug: 'hello' } } },
-        { versions: { it: { slug: 'solo' } } },
-      ],
-    };
-    assert.deepEqual(snapshotArticleSlugs(snapshot), ['ciao', 'hello', 'solo']);
-  });
-});
-
-describe('staticRoutes', () => {
-  it('gives about, projects, the blog and every known project and article its own page', () => {
-    assert.deepEqual(staticRoutes({ projectSlugs: ['first'], articleSlugs: ['ciao', 'hello'] }), [
-      'about',
-      'projects',
-      'projects/first',
-      'blog',
-      'blog/ciao',
-      'blog/hello',
-    ]);
   });
 });

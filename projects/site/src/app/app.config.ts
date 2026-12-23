@@ -1,4 +1,5 @@
 import { ApplicationConfig, provideBrowserGlobalErrorListeners } from '@angular/core';
+import { provideClientHydration, withEventReplay } from '@angular/platform-browser';
 import { provideRouter, TitleStrategy, withInMemoryScrolling } from '@angular/router';
 import { providePortfolioTheme } from '@portfolio/ui';
 import { routes } from './app.routes';
@@ -15,5 +16,7 @@ export const appConfig: ApplicationConfig = {
     ),
     { provide: TitleStrategy, useClass: TranslatedTitleStrategy },
     providePortfolioTheme(),
+    // Pages are prerendered: reuse their HTML, and replay clicks made before start-up.
+    provideClientHydration(withEventReplay()),
   ],
 };
