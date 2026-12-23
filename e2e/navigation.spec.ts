@@ -94,3 +94,28 @@ test.describe('keyboard', () => {
     await expect(page.getByRole('main')).toBeFocused();
   });
 });
+
+test.describe('section failure', () => {
+  // After a redeploy an open tab asks for section chunks that no longer exist.
+  test('a section whose code fails to load opens with a full page load', async ({ page }) => {
+    await page.goto('/');
+    await expect(
+      page.getByRole('heading', { level: 1, name: 'Claudio De Francesco' }),
+    ).toBeVisible();
+    let failed = false;
+    await page.route('**/*.js', (route) => {
+      if (failed) return route.continue();
+      failed = true;
+      return route.abort();
+    });
+
+    await page
+      .getByRole('navigation', { name: 'Navigazione principale' })
+      .getByRole('link', { name: 'Chi sono' })
+      .click();
+
+    await expect(page).toHaveURL(/\/about$/);
+    await expect(page.getByRole('heading', { level: 1, name: 'Chi sono' })).toBeVisible();
+    expect(failed).toBe(true);
+  });
+});
