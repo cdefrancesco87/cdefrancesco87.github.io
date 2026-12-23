@@ -15,7 +15,7 @@ test.describe('theme', () => {
     await context.close();
   });
 
-  test('switches site-wide, also on a remote page, and persists across reloads', async ({
+  test('switches site-wide, also on a section page, and persists across reloads', async ({
     page,
   }) => {
     await page.emulateMedia({ colorScheme: 'light' });
@@ -46,7 +46,7 @@ test.describe('theme', () => {
 });
 
 test.describe('language', () => {
-  test('switches the whole site, including the remote, without a reload', async ({ page }) => {
+  test('switches the whole site, including the section, without a reload', async ({ page }) => {
     await page.goto('/about');
     await expect(page.getByRole('heading', { level: 1, name: 'Chi sono' })).toBeVisible();
     await page.evaluate(() => {
