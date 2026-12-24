@@ -29,31 +29,42 @@ test.describe('christmas decorations', () => {
     await page.clock.setFixedTime(new Date('2026-12-24T10:00:00'));
     await page.goto('/');
 
-    const geometry = await page.evaluate(() => {
-      const frame = document.querySelector<HTMLElement>('ui-site-layout .frame');
-      const canes = [...document.querySelectorAll('[data-decoration="candy-cane"]')];
-      const shafts = [...document.querySelectorAll('[data-cane-shaft]')];
-      if (!frame || canes.length !== 2 || shafts.length !== 2) return null;
+    // Each cane, left then right, measured against the side stripe it stands on.
+    const canes = await page.locator('ui-site-layout .frame').evaluate((frame) => {
       const box = frame.getBoundingClientRect();
       const border = parseFloat(getComputedStyle(frame).borderLeftWidth);
-      const [left, right] = shafts.map((shaft) => shaft.getBoundingClientRect());
-      return {
-        border,
-        stripes: { left: [box.left, box.left + border], right: [box.right - border, box.right] },
-        shafts: { left: [left.left, left.right], right: [right.left, right.right] },
-        tops: canes.map((cane) => cane.getBoundingClientRect().top + window.scrollY),
+      const edges = (element: Element | null) => {
+        if (!element) throw new Error('candy cane part missing');
+        const { left, right, top, bottom } = element.getBoundingClientRect();
+        return { left, right, top, bottom };
       };
+      return [...frame.querySelectorAll('[data-decoration="candy-cane"]')].map((cane, index) => ({
+        top: cane.getBoundingClientRect().top + window.scrollY,
+        stripe:
+          index === 0
+            ? { left: box.left, right: box.left + border, top: box.top, bottom: box.top + border }
+            : {
+                left: box.right - border,
+                right: box.right,
+                top: box.top,
+                bottom: box.top + border,
+              },
+        shaft: edges(cane.querySelector('[data-cane-shaft]')),
+        cuff: edges(cane.querySelector('[data-cane-cuff]')),
+      }));
     });
 
-    expect(geometry).not.toBeNull();
-    if (!geometry) return;
-    for (const side of ['left', 'right'] as const) {
-      const [stripeStart, stripeEnd] = geometry.stripes[side];
-      const [shaftStart, shaftEnd] = geometry.shafts[side];
-      expect(Math.abs(shaftStart - stripeStart)).toBeLessThanOrEqual(0.5);
-      expect(Math.abs(shaftEnd - stripeEnd)).toBeLessThanOrEqual(0.5);
+    expect(canes).toHaveLength(2);
+    for (const { top, stripe, shaft, cuff } of canes) {
+      expect(top).toBeGreaterThanOrEqual(0);
+      expect(Math.abs(shaft.left - stripe.left)).toBeLessThanOrEqual(0.5);
+      expect(Math.abs(shaft.right - stripe.right)).toBeLessThanOrEqual(0.5);
+      // Where shaft and stripe meet, snow hides the join, so their bands never need to line up.
+      expect(cuff.left).toBeLessThanOrEqual(shaft.left + 0.5);
+      expect(cuff.right).toBeGreaterThanOrEqual(shaft.right - 0.5);
+      expect(cuff.top).toBeLessThanOrEqual(stripe.top);
+      expect(cuff.bottom).toBeGreaterThanOrEqual(stripe.bottom);
     }
-    for (const top of geometry.tops) expect(top).toBeGreaterThanOrEqual(0);
   });
 
   test('hold still for visitors who reduce motion', async ({ page }) => {

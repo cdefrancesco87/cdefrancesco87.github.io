@@ -46,19 +46,22 @@ import { Snowfall } from '../../organisms/snowfall/snowfall';
         />
       </svg>
       <!--
-        Candy canes on the two front posts: each shaft is the side stripe of the
-        frame carried up through the snow (same 12 px width and stripes), with
-        the hook curling outwards. The right one is the left one mirrored.
+        Candy canes on the two front posts: each shaft rises from under the snow
+        right above the side stripe of the frame (same 12 px width and stripes),
+        with the hook curling outwards. A heap of snow at the foot hides where
+        shaft and stripe meet, so their bands never need to line up. The right
+        cane is the left one mirrored; its pattern turns the other way to undo
+        the flip, so both slant like the frame. Paints fall back to solid red.
       -->
       @for (side of caneSides; track side) {
         <svg
           data-decoration="candy-cane"
           aria-hidden="true"
-          class="pointer-events-none absolute -top-[58px] hidden h-[58px] w-[34px] drop-shadow-[0_2px_2px_rgb(0_0_0/0.35)] christmas:block"
+          class="pointer-events-none absolute -top-[58px] hidden h-16 w-[34px] overflow-visible drop-shadow-[0_2px_2px_rgb(0_0_0/0.35)] christmas:block"
           [style.left.px]="side === 'left' ? -34 : null"
           [style.right.px]="side === 'right' ? -34 : null"
           [style.transform]="side === 'right' ? 'scaleX(-1)' : null"
-          viewBox="0 0 34 58"
+          viewBox="0 0 34 64"
         >
           <defs>
             <pattern
@@ -66,7 +69,7 @@ import { Snowfall } from '../../organisms/snowfall/snowfall';
               width="24"
               height="24"
               patternUnits="userSpaceOnUse"
-              patternTransform="rotate(45)"
+              [attr.patternTransform]="side === 'right' ? 'rotate(-45)' : 'rotate(45)'"
             >
               <rect width="24" height="24" fill="#ffffff" />
               <rect width="12" height="24" fill="#c8102e" />
@@ -75,18 +78,19 @@ import { Snowfall } from '../../organisms/snowfall/snowfall';
           <path
             d="M28 17 A11 11 0 0 0 6 17 V26"
             fill="none"
-            [attr.stroke]="'url(#cane-stripes-' + side + ')'"
+            [attr.stroke]="'url(#cane-stripes-' + side + ') #c8102e'"
             stroke-width="12"
           />
-          <circle cx="6" cy="26" r="6" [attr.fill]="'url(#cane-stripes-' + side + ')'" />
+          <circle cx="6" cy="26" r="6" [attr.fill]="'url(#cane-stripes-' + side + ') #c8102e'" />
           <rect
             data-cane-shaft
             x="22"
             y="17"
             width="12"
             height="41"
-            [attr.fill]="'url(#cane-stripes-' + side + ')'"
+            [attr.fill]="'url(#cane-stripes-' + side + ') #c8102e'"
           />
+          <ellipse data-cane-cuff cx="28" cy="53" rx="9" ry="8" fill="#ffffff" />
         </svg>
       }
       <header class="border-b border-border py-5">
