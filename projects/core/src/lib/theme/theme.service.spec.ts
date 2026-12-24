@@ -1,6 +1,6 @@
 import { DOCUMENT, PLATFORM_ID } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
-import { THEME_STORAGE_KEY, ThemeService } from './theme.service';
+import { FIXED_THEME, THEME_STORAGE_KEY, ThemeService } from './theme.service';
 
 /** Minimal matchMedia double whose `matches` can be flipped by the test. */
 function fakeColorSchemeQuery(prefersDark: boolean) {
@@ -40,6 +40,17 @@ describe('ThemeService', () => {
   });
   afterEach(() => {
     vi.unstubAllGlobals();
+  });
+
+  it('uses the fixed theme whatever is saved or the system prefers', () => {
+    localStorage.setItem(THEME_STORAGE_KEY, 'light');
+    fakeColorSchemeQuery(false);
+    TestBed.configureTestingModule({ providers: [{ provide: FIXED_THEME, useValue: 'dark' }] });
+
+    const service = createService();
+
+    expect(service.theme()).toBe('dark');
+    expect(htmlTheme()).toBe('dark');
   });
 
   it('follows the system by default', () => {

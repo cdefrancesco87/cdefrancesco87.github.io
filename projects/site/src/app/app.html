@@ -42,12 +42,6 @@
         [value]="language()"
         (valueChange)="chooseLanguage($event)"
       />
-      <ui-choice-switch
-        [label]="texts.theme[language()]"
-        [options]="themeOptions()"
-        [value]="themePreference()"
-        (valueChange)="chooseTheme($event)"
-      />
     </div>
   </div>
 

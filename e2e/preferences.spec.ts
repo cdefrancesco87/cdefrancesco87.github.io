@@ -5,38 +5,29 @@ function toggle(page: Page, group: string, option: string) {
 }
 
 test.describe('theme', () => {
-  test('follows the system theme by default', async ({ browser }) => {
-    const context = await browser.newContext({ colorScheme: 'dark' });
-    const page = await context.newPage();
-
-    await page.goto('/');
-
-    await expect(page.locator('html')).toHaveAttribute('data-theme', 'dark');
-    await context.close();
-  });
-
-  test('switches site-wide, also on a section page, and persists across reloads', async ({
-    page,
+  test('stays dark with a light system and a saved light choice, with no switch', async ({
+    browser,
   }) => {
-    await page.emulateMedia({ colorScheme: 'light' });
+    const context = await browser.newContext({ colorScheme: 'light' });
+    const page = await context.newPage();
+    await page.addInitScript(() => {
+      localStorage.setItem('portfolio.theme', 'light');
+    });
+
     await page.goto('/about');
     await expect(page.getByRole('heading', { level: 1, name: 'Chi sono' })).toBeVisible();
 
-    await toggle(page, 'Tema', 'Scuro').click();
     await expect(page.locator('html')).toHaveAttribute('data-theme', 'dark');
     const background = await page.evaluate(
       () => getComputedStyle(document.documentElement).backgroundColor,
     );
     expect(background).toBe('rgb(15, 17, 21)');
-
-    await page.reload();
-    await expect(page.locator('html')).toHaveAttribute('data-theme', 'dark');
+    await expect(page.getByRole('group', { name: 'Tema' })).toHaveCount(0);
+    await context.close();
   });
 
-  test('applies the saved theme before the app starts, so there is no flash', async ({ page }) => {
-    await page.addInitScript(() => {
-      localStorage.setItem('portfolio.theme', 'dark');
-    });
+  test('is dark before the app starts, so there is no flash', async ({ page }) => {
+    await page.emulateMedia({ colorScheme: 'light' });
     await page.route('**/main-*.js', (route) => route.abort());
 
     await page.goto('/');
