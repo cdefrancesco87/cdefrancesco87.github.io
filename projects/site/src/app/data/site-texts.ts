@@ -4,6 +4,8 @@ import type { Translation } from '@portfolio/core';
 export const SITE_TEXTS = {
   skipLink: { it: 'Vai al contenuto', en: 'Skip to content' },
   mainNavigation: { it: 'Navigazione principale', en: 'Main navigation' },
+  menu: { it: 'Menu', en: 'Menu' },
+  closeMenu: { it: 'Chiudi', en: 'Close' },
   home: { it: 'Home', en: 'Home' },
   about: { it: 'Chi sono', en: 'About' },
   projects: { it: 'Progetti', en: 'Projects' },

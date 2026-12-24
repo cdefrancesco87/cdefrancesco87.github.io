@@ -57,6 +57,8 @@ test.describe('language', () => {
     await page.reload();
 
     await expect(page.locator('html')).toHaveAttribute('lang', 'en');
-    await expect(page.getByRole('navigation', { name: 'Main navigation' })).toBeVisible();
+    // On a phone the navigation is folded away, so it is found by its label, not its role.
+    await expect(page.locator('nav[aria-label="Main navigation"]')).toBeAttached();
+    await expect(page.getByRole('button', { name: 'Leggi in italiano' })).toBeVisible();
   });
 });

@@ -42,6 +42,21 @@ describe('App', () => {
     expect(host.querySelector('footer')).not.toBeNull();
   });
 
+  it('folds the navigation behind a menu button, named per language', async () => {
+    const { fixture, host } = await renderApp();
+    const toggle = () => host.querySelector<HTMLButtonElement>('header ui-collapsible-nav button');
+
+    expect(host.querySelector('ui-collapsible-nav nav')).not.toBeNull();
+    expect(toggle()?.textContent.trim()).toBe('Menu');
+    toggle()?.click();
+    await fixture.whenStable();
+    expect(toggle()?.textContent.trim()).toBe('Chiudi');
+
+    TestBed.inject(LanguageService).choose('en');
+    await fixture.whenStable();
+    expect(toggle()?.textContent.trim()).toBe('Close');
+  });
+
   it('links the christmas arcade in a new tab, named per language', async () => {
     const { fixture, host } = await renderApp();
     const arcade = () =>

@@ -1,5 +1,12 @@
-import { expect, test } from '@playwright/test';
+import { expect, test, type Page } from '@playwright/test';
 import { SITE_FEATURES } from '../projects/site/src/app/data/site-features';
+
+/** The main navigation; on a phone it folds behind the menu button, which is opened first. */
+async function mainNavigation(page: Page) {
+  const menu = page.getByRole('button', { name: 'Menu' });
+  if (await menu.isVisible()) await menu.click();
+  return page.getByRole('navigation', { name: 'Navigazione principale' });
+}
 
 test.describe('navigation between sections', () => {
   test('goes from the home page to the about section and back', async ({ page }) => {
@@ -16,10 +23,7 @@ test.describe('navigation between sections', () => {
     await expect(page.getByRole('heading', { level: 1, name: 'Chi sono' })).toBeVisible();
     await expect(page).toHaveTitle('Chi sono · Claudio De Francesco');
 
-    await page
-      .getByRole('navigation', { name: 'Navigazione principale' })
-      .getByRole('link', { name: 'Home' })
-      .click();
+    await (await mainNavigation(page)).getByRole('link', { name: 'Home' }).click();
     await expect(
       page.getByRole('heading', { level: 1, name: 'Claudio De Francesco' }),
     ).toBeVisible();
@@ -48,6 +52,58 @@ test.describe('navigation between sections', () => {
     expect(response?.status()).toBe(404);
     await expect(page.getByRole('heading', { level: 1, name: 'Pagina non trovata' })).toBeVisible();
     await expect(page.getByRole('link', { name: 'Torna alla home' })).toHaveAttribute('href', '/');
+  });
+});
+
+test.describe('menu on a phone', () => {
+  test.use({ viewport: { width: 390, height: 844 } });
+
+  test('hides the navigation behind a menu button that opens and closes it', async ({ page }) => {
+    await page.goto('/');
+    const menu = page.getByRole('button', { name: 'Menu' });
+    const about = page
+      .getByRole('navigation', { name: 'Navigazione principale' })
+      .getByRole('link', { name: 'Chi sono' });
+
+    await expect(about).toBeHidden();
+    await menu.click();
+    await expect(page.getByRole('button', { name: 'Chiudi' })).toHaveAttribute(
+      'aria-expanded',
+      'true',
+    );
+    await expect(about).toBeVisible();
+
+    await about.click();
+    await expect(page).toHaveURL(/\/about$/);
+    await expect(about).toBeHidden();
+  });
+
+  test('closes on Escape and gives focus back to the button', async ({ page }) => {
+    await page.goto('/');
+    await page.getByRole('button', { name: 'Menu' }).click();
+
+    await page.keyboard.press('Escape');
+
+    await expect(page.getByRole('button', { name: 'Menu' })).toBeFocused();
+    await expect(page.getByRole('button', { name: 'Menu' })).toHaveAttribute(
+      'aria-expanded',
+      'false',
+    );
+  });
+});
+
+test.describe('menu on a large screen', () => {
+  test.use({ viewport: { width: 1280, height: 800 } });
+
+  test('shows the navigation inline, with no menu button', async ({ page }) => {
+    await page.goto('/');
+
+    await expect(page.getByRole('button', { name: 'Menu' })).toBeHidden();
+    await expect(
+      page
+        .getByRole('navigation', { name: 'Navigazione principale' })
+        .getByRole('link', { name: 'Chi sono' }),
+    ).toBeVisible();
   });
 });
 
@@ -137,10 +193,7 @@ test.describe('section failure', () => {
       return route.abort();
     });
 
-    await page
-      .getByRole('navigation', { name: 'Navigazione principale' })
-      .getByRole('link', { name: 'Chi sono' })
-      .click();
+    await (await mainNavigation(page)).getByRole('link', { name: 'Chi sono' }).click();
 
     await expect(page).toHaveURL(/\/about$/);
     await expect(page.getByRole('heading', { level: 1, name: 'Chi sono' })).toBeVisible();
