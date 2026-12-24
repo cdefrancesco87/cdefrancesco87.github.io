@@ -3,9 +3,11 @@
 Personal portfolio built with Angular 21, PrimeNG and Tailwind CSS, prerendered at build
 time and published on GitHub Pages at <https://cdefrancesco87.github.io>.
 
-> Work in progress. Live: home, about, projects and blog (from a snapshot), theme and
-> language switch. Live Contentful with fallback, share pages and the open-to-work badge
-> follow, one milestone at a time.
+> Work in progress. Live: home, about and blog (from a snapshot), with a language switch.
+> For now the site is always dark and the projects section is hidden: both are one switch
+> away (`FIXED_THEME` and `SITE_FEATURES` in `projects/site/src/app`). From 1 December to
+> 6 January it wears christmas decorations. Live Contentful with fallback, share pages and
+> the open-to-work badge follow, one milestone at a time.
 >
 > The site started as micro frontends with Native Federation; that version is kept at the
 > tag `microfrontends-v1`. Why it changed, with measurements: ADR 0008.
