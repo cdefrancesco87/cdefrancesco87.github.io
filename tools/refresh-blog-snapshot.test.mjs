@@ -88,6 +88,23 @@ describe('refreshSnapshot', () => {
     assert.ok(calls.some((call) => call.url.endsWith('chart.png?w=1200')));
   });
 
+  it('keeps an svg image as .svg, downloaded as it is', async () => {
+    const dir = folder();
+    const cover = fixture.coverAsset();
+    cover.fields.file.it.url = '//images.ctfassets.net/space/cover-1/hash/logo.svg';
+    cover.fields.file.it.contentType = 'image/svg+xml';
+    const api = fixture.contentfulResponse({ assets: [cover, fixture.figureAsset()] });
+    const { fetch, calls } = fakeFetch({ api });
+    await refreshSnapshot(options(dir, fetch));
+
+    const [newer] = readSnapshot(dir).articles;
+    assert.equal(newer.cover.url, 'snapshot-images/entry-2-1.svg');
+    assert.ok(existsSync(join(dir, 'images', 'entry-2-1.svg')));
+    assert.ok(
+      calls.some((call) => call.url === 'https://images.ctfassets.net/space/cover-1/hash/logo.svg'),
+    );
+  });
+
   it('replaces the previous snapshot entirely, deleting images no longer used', async () => {
     const dir = folder({ savedAt: '2026-01-01T00:00:00Z', articles: [{ id: 'old-article' }] });
     await refreshSnapshot(options(dir, fakeFetch().fetch));
