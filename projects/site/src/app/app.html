@@ -35,14 +35,11 @@
         {{ texts.blog[language()] }}
       </a>
     </nav>
-    <div class="flex flex-wrap items-center gap-3">
-      <ui-choice-switch
-        [label]="texts.language[language()]"
-        [options]="languageOptions"
-        [value]="language()"
-        (valueChange)="chooseLanguage($event)"
-      />
-    </div>
+    <ui-language-flag
+      [target]="otherLanguage()"
+      [label]="texts.switchLanguage[language()]"
+      (pressed)="chooseLanguage(otherLanguage())"
+    />
   </div>
 
   <router-outlet />

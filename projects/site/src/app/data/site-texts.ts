@@ -8,7 +8,8 @@ export const SITE_TEXTS = {
   about: { it: 'Chi sono', en: 'About' },
   projects: { it: 'Progetti', en: 'Projects' },
   blog: { it: 'Blog', en: 'Blog' },
-  language: { it: 'Lingua', en: 'Language' },
+  /** Name of the flag button, in the language it switches to. */
+  switchLanguage: { it: 'Read in English', en: 'Leggi in italiano' },
   notFoundTitle: { it: 'Pagina non trovata', en: 'Page not found' },
   notFoundMessage: {
     it: 'Questa pagina non esiste o è stata spostata.',
