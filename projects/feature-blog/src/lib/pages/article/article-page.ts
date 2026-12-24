@@ -29,7 +29,8 @@ import { BlogUnavailable } from '../blog-unavailable/blog-unavailable';
 })
 export class ArticlePage {
   protected readonly texts = BLOG_TEXTS;
-  protected readonly language = inject(LanguageService).language;
+  private readonly languages = inject(LanguageService);
+  protected readonly language = this.languages.language;
   private readonly source = inject(ARTICLE_SOURCE);
   private readonly route = inject(ActivatedRoute);
   private readonly router = inject(Router);
@@ -40,7 +41,7 @@ export class ArticlePage {
   private readonly slug = signal<string | null>(null);
 
   protected readonly found = computed(() =>
-    findBySlug(this.collection.value()?.articles ?? [], this.slug()),
+    findBySlug(this.collection.value()?.articles ?? [], this.slug(), this.language()),
   );
 
   protected readonly shown = computed(() => {
@@ -69,11 +70,15 @@ export class ArticlePage {
     this.followLanguageSwitch();
   }
 
-  /** On a language switch (not on first load), go to the translated slug if there is one. */
+  /**
+   * On a language switch, go to the translated slug if there is one. Neither
+   * the first load nor the saved language applied after it is a switch.
+   */
   private followLanguageSwitch(): void {
     let previous: Language | undefined;
     effect(() => {
       const language = this.language();
+      if (!this.languages.started()) return;
       const changed = previous !== undefined && previous !== language;
       previous = language;
       if (!changed) return;

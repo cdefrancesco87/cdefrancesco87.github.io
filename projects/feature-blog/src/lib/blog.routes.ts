@@ -1,6 +1,6 @@
 import { inject } from '@angular/core';
 import type { ActivatedRouteSnapshot, ResolveFn, Routes } from '@angular/router';
-import { PAGE_TITLE_KEY, withPageTitle, type Translation } from '@portfolio/core';
+import { PAGE_TITLE_KEY, withPageTitle, type Language, type Translation } from '@portfolio/core';
 import { ARTICLE_SOURCE } from './articles/article-source';
 import { ARTICLES_KEY, resolveArticles } from './articles/resolved-articles';
 import { SnapshotArticleSource } from './articles/snapshot-article-source';
@@ -9,14 +9,23 @@ import { ArticlePage } from './pages/article/article-page';
 import { ArticleListPage } from './pages/article-list/article-list-page';
 import { findBySlug } from './pages/article-view';
 
-/** Page title of an article page: its title in the slug's language, or "not found". */
+/**
+ * Page title of an article page: its title in the slug's language (in each
+ * language whose version has that slug), or "not found".
+ */
 export const articlePageTitle: ResolveFn<Translation> = async (route: ActivatedRouteSnapshot) => {
   try {
     const { articles } = await inject(ARTICLE_SOURCE).list();
-    const found = findBySlug(articles, route.paramMap.get('slug'));
+    const slug = route.paramMap.get('slug');
+    const found = findBySlug(articles, slug);
     if (!found) return BLOG_TEXTS.notFound;
-    const title = (found.article.versions[found.language] ?? found.article.versions.it).title;
-    return { it: title, en: title };
+    const { versions } = found.article;
+    const title = (versions[found.language] ?? versions.it).title;
+    const titleIn = (language: Language) => {
+      const version = versions[language];
+      return version?.slug === slug ? version.title : title;
+    };
+    return { it: titleIn('it'), en: titleIn('en') };
   } catch {
     return BLOG_TEXTS.title;
   }
