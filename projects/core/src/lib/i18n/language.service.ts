@@ -43,21 +43,31 @@ export class LanguageService {
    */
   readonly language = signal<Language>(DEFAULT_LANGUAGE);
 
+  private readonly startedState = signal(false);
+
+  /**
+   * True once the saved language is applied (at once on the server). Until
+   * then a change of {@link language} is the start-up, not the visitor
+   * switching language.
+   */
+  readonly started = this.startedState.asReadonly();
+
   constructor() {
     const browser = isPlatformBrowser(inject(PLATFORM_ID));
     // In the browser <html lang> already holds the saved language (set by the
     // head script): it is left alone until the app shows that language too.
-    const showsSavedLanguage = signal(!browser);
     effect(() => {
       const language = this.language();
-      if (showsSavedLanguage()) this.root.lang = language;
+      if (this.started()) this.root.lang = language;
     });
     // Prerendered pages always use the default language.
     if (browser) {
       afterNextRender(() => {
         this.applySavedLanguage();
-        showsSavedLanguage.set(true);
+        this.startedState.set(true);
       });
+    } else {
+      this.startedState.set(true);
     }
   }
 

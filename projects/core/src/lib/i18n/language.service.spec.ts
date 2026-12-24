@@ -39,8 +39,10 @@ describe('LanguageService', () => {
     const service = TestBed.inject(LanguageService);
 
     expect(service.language()).toBe('it');
+    expect(service.started()).toBe(false);
     TestBed.tick();
     expect(service.language()).toBe('en');
+    expect(service.started()).toBe(true);
     expect(document.documentElement.lang).toBe('en');
   });
 
@@ -81,7 +83,9 @@ describe('LanguageService', () => {
     localStorage.setItem(LANGUAGE_STORAGE_KEY, 'en');
     TestBed.configureTestingModule({ providers: [{ provide: PLATFORM_ID, useValue: 'server' }] });
 
-    expect(createService().language()).toBe('it');
+    const service = createService();
+    expect(service.language()).toBe('it');
+    expect(service.started()).toBe(true);
   });
 
   it('picks the text for the current language from a translation', () => {

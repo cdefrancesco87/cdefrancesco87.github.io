@@ -1,7 +1,12 @@
 import { TestBed } from '@angular/core/testing';
 import { provideRouter, Router } from '@angular/router';
 import { RouterTestingHarness } from '@angular/router/testing';
-import { LanguageService, readPageTitle, type Language } from '@portfolio/core';
+import {
+  LANGUAGE_STORAGE_KEY,
+  LanguageService,
+  readPageTitle,
+  type Language,
+} from '@portfolio/core';
 import type { Article } from './articles/article';
 import type { ArticleCollection } from './articles/article-source';
 import { SnapshotArticleSource } from './articles/snapshot-article-source';
@@ -28,15 +33,16 @@ const italianOnly: Article = {
   },
 };
 
+/** Opens `url`; `language` is chosen first, unless it is null (the saved one then applies). */
 async function open(
   url: string,
   list: () => Promise<ArticleCollection>,
-  language: Language = 'it',
+  language: Language | null = 'it',
 ) {
   TestBed.configureTestingModule({
     providers: [provideRouter(routes), { provide: SnapshotArticleSource, useValue: { list } }],
   });
-  TestBed.inject(LanguageService).choose(language);
+  if (language) TestBed.inject(LanguageService).choose(language);
   const harness = await RouterTestingHarness.create(url);
   await harness.fixture.whenStable();
   return { harness, host: harness.fixture.nativeElement as HTMLElement };
@@ -109,6 +115,42 @@ describe('blog article', () => {
     await vi.waitFor(() => {
       expect(TestBed.inject(Router).url).toBe('/signals');
     });
+  });
+
+  // The saved language applies after the first render: that is not a switch.
+  it('stays on the opened slug when the saved language differs from it', async () => {
+    localStorage.setItem(LANGUAGE_STORAGE_KEY, 'en');
+    try {
+      const { harness, host } = await open('/segnali', snapshot([bilingual]), null);
+      await harness.fixture.whenStable();
+
+      expect(TestBed.inject(LanguageService).language()).toBe('en');
+      expect(TestBed.inject(Router).url).toBe('/segnali');
+      expect(host.querySelector('h1')?.textContent.trim()).toBe('Segnali');
+    } finally {
+      localStorage.clear();
+    }
+  });
+
+  it("shows a slug shared by both languages in the reader's language, following a switch", async () => {
+    const shared: Article = {
+      ...bilingual,
+      versions: {
+        it: { ...bilingual.versions.it, slug: 'signals' },
+        en: bilingual.versions.en,
+      },
+    };
+    const { harness, host } = await open('/signals', snapshot([shared]), 'en');
+
+    expect(host.querySelector('h1')?.textContent.trim()).toBe('Signals');
+    expect(pageTitle()).toEqual({ it: 'Segnali', en: 'Signals' });
+
+    TestBed.inject(LanguageService).choose('it');
+    await harness.fixture.whenStable();
+
+    expect(TestBed.inject(Router).url).toBe('/signals');
+    expect(host.querySelector('h1')?.textContent.trim()).toBe('Segnali');
+    expect(host.querySelector('article')?.hasAttribute('lang')).toBe(false);
   });
 
   it('stays and says so when there is no translation', async () => {
