@@ -66,6 +66,17 @@ describe('App', () => {
     expect(host.querySelector('header nav')?.getAttribute('aria-label')).toBe('Main navigation');
   });
 
+  it('has santa wish happy holidays in the footer, in the language in use', async () => {
+    const { fixture, host } = await renderApp();
+
+    expect(host.querySelector('footer ui-santa-sprite')).not.toBeNull();
+    expect(host.querySelector('footer')?.textContent).toContain('Buone feste!');
+
+    TestBed.inject(LanguageService).choose('en');
+    await fixture.whenStable();
+    expect(host.querySelector('footer')?.textContent).toContain('Happy holidays!');
+  });
+
   it('lists the public email and profiles in the footer', async () => {
     const { host } = await renderApp();
 

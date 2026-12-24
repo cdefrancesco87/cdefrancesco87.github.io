@@ -32,9 +32,14 @@ for (const theme of ['light', 'dark'] as const) {
       await expect(page.getByRole('heading', { level: 1, name: heading })).toBeVisible();
       // The prerendered page is visible before the app starts. Measure once it
       // has started and its colour transitions are over, so axe sees the final
-      // colours, not a frame halfway through a transition.
+      // colours, not a frame halfway through a transition. Endless animations,
+      // like the christmas snow, never end: only the others are waited for.
       await page.waitForLoadState('networkidle');
-      await page.waitForFunction(() => document.getAnimations().length === 0);
+      await page.waitForFunction(() =>
+        document
+          .getAnimations()
+          .every((animation) => animation.effect?.getTiming().iterations === Infinity),
+      );
 
       const results = await new AxeBuilder({ page }).withTags(WCAG_TAGS).analyze();
       const blocking = results.violations

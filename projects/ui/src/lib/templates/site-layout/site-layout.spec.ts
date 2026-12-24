@@ -26,6 +26,23 @@ describe('SiteLayout', () => {
     expect(host.querySelector('footer')?.textContent.trim()).toBe('footer');
   });
 
+  it('carries the christmas decorations, hidden from screen readers', async () => {
+    const fixture = TestBed.createComponent(Host);
+    await fixture.whenStable();
+    const host = fixture.nativeElement as HTMLElement;
+
+    expect(host.querySelector('ui-snowfall')).not.toBeNull();
+    const decorations = [...host.querySelectorAll('[data-decoration]')];
+    expect(decorations.map((element) => element.getAttribute('data-decoration'))).toEqual([
+      'snow-cap',
+      'candy-cane',
+      'candy-cane',
+    ]);
+    for (const decoration of decorations) {
+      expect(decoration.getAttribute('aria-hidden')).toBe('true');
+    }
+  });
+
   it('starts with a skip link that targets the main content', async () => {
     const fixture = TestBed.createComponent(Host);
     await fixture.whenStable();

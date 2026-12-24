@@ -68,7 +68,17 @@
   <router-outlet />
 
   <div siteFooter class="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
-    <p>{{ name }}</p>
+    <div class="flex items-end gap-3">
+      <ui-santa-sprite class="hidden christmas:inline-block" />
+      <div class="flex flex-col gap-1.5">
+        <span
+          class="hidden self-start rounded-md border border-border bg-surface-raised px-2.5 py-1 text-[13px] text-text christmas:inline-block"
+        >
+          {{ texts.greeting[language()] }}
+        </span>
+        <p>{{ name }}</p>
+      </div>
+    </div>
     <ui-link-list
       [label]="texts.contacts[language()]"
       [links]="contactLinks"

@@ -19,12 +19,12 @@ test('the home page loads within the script budget', async ({ page }) => {
   expect(scripts.length).toBeLessThanOrEqual(SCRIPT_BUDGET);
 });
 
-// The PrimeNG theme must be applied to the components on the page, also in the
-// prerendered HTML, before any script runs.
-async function expectThemedHeader(page: Page): Promise<void> {
+// The PrimeNG theme must be in place for PrimeNG components, also in the
+// prerendered HTML, before any script runs. No page shows one right now (the
+// theme switch is gone for the time being), so its variables are checked.
+async function expectThemedPage(page: Page): Promise<void> {
   await page.goto('/');
-  const switchGroup = page.locator('.p-selectbutton').first();
-  await expect(switchGroup).toBeVisible();
+  await expect(page.getByRole('heading', { level: 1 })).toBeVisible();
 
   const primaryColor = await page.evaluate(() =>
     getComputedStyle(document.documentElement).getPropertyValue('--p-primary-color').trim(),
@@ -32,14 +32,14 @@ async function expectThemedHeader(page: Page): Promise<void> {
   expect(primaryColor).not.toBe('');
 }
 
-test('the PrimeNG theme styles the site header', async ({ page }) => {
-  await expectThemedHeader(page);
+test('the PrimeNG theme is applied to the site', async ({ page }) => {
+  await expectThemedPage(page);
 });
 
 test.describe('without JavaScript', () => {
   test.use({ javaScriptEnabled: false });
 
   test('the prerendered page already carries the PrimeNG theme', async ({ page }) => {
-    await expectThemedHeader(page);
+    await expectThemedPage(page);
   });
 });

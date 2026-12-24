@@ -19,6 +19,10 @@
 /* One switch for everything: data-theme on <html>. */
 @custom-variant dark (&:where([data-theme='dark'], [data-theme='dark'] *));
 
+/* The christmas season, marked on <html> by apply-saved-preferences.js:
+   seasonal decorations use hidden christmas:block and the like. */
+@custom-variant christmas (&:where([data-season='christmas'], [data-season='christmas'] *));
+
 /* Tailwind utilities map to the tokens; no second palette. */
 @theme inline {
   --color-background: var(--color-background);
