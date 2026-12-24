@@ -18,5 +18,7 @@ export const SITE_TEXTS = {
   },
   backHome: { it: 'Torna alla home', en: 'Back to the home page' },
   contacts: { it: 'Contatti', en: 'Contacts' },
+  /** Santa's greeting in the footer, in the christmas season. */
+  greeting: { it: 'Buone feste!', en: 'Happy holidays!' },
   opensInNewTab: { it: 'si apre in una nuova scheda', en: 'opens in a new tab' },
 } as const satisfies Record<string, Translation>;
