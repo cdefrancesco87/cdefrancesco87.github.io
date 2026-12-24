@@ -1,4 +1,5 @@
 import { expect, test } from '@playwright/test';
+import { SITE_FEATURES } from '../projects/site/src/app/data/site-features';
 
 test.describe('navigation between sections', () => {
   test('goes from the home page to the about section and back', async ({ page }) => {
@@ -41,7 +42,25 @@ test.describe('navigation between sections', () => {
   });
 });
 
+test.describe('projects while hidden', () => {
+  test.skip(SITE_FEATURES.projects, 'projects are shown');
+
+  test('an old link to a project shows the not-found page', async ({ page }) => {
+    const response = await page.goto('/projects/portfolio');
+
+    expect(response?.status()).toBe(404);
+    await expect(page.getByRole('heading', { level: 1, name: 'Pagina non trovata' })).toBeVisible();
+    await expect(
+      page.getByRole('navigation', { name: 'Navigazione principale' }).getByRole('link', {
+        name: 'Progetti',
+      }),
+    ).toHaveCount(0);
+  });
+});
+
 test.describe('projects', () => {
+  test.skip(!SITE_FEATURES.projects, 'projects are hidden for now');
+
   test('goes from the list to a project and back', async ({ page }) => {
     await page.goto('/projects');
     await page.getByRole('link', { name: 'Questo portfolio' }).click();

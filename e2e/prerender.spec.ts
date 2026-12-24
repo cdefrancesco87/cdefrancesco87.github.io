@@ -1,4 +1,5 @@
 import { expect, test } from '@playwright/test';
+import { SITE_FEATURES } from '../projects/site/src/app/data/site-features';
 
 // Every static page ships its content in the HTML (prerendered at build time,
 // see app.routes.server.ts), so it is visible as soon as the HTML arrives,
@@ -6,12 +7,16 @@ import { expect, test } from '@playwright/test';
 const PAGES = [
   { path: '/', heading: 'Claudio De Francesco', title: 'Claudio De Francesco' },
   { path: '/about/', heading: 'Chi sono', title: 'Chi sono · Claudio De Francesco' },
-  { path: '/projects/', heading: 'Progetti', title: 'Progetti · Claudio De Francesco' },
-  {
-    path: '/projects/portfolio/',
-    heading: 'Questo portfolio',
-    title: 'Questo portfolio · Claudio De Francesco',
-  },
+  ...(SITE_FEATURES.projects
+    ? [
+        { path: '/projects/', heading: 'Progetti', title: 'Progetti · Claudio De Francesco' },
+        {
+          path: '/projects/portfolio/',
+          heading: 'Questo portfolio',
+          title: 'Questo portfolio · Claudio De Francesco',
+        },
+      ]
+    : []),
   { path: '/blog/', heading: 'Blog', title: 'Blog · Claudio De Francesco' },
 ];
 

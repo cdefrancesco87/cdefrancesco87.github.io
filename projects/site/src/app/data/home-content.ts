@@ -1,12 +1,13 @@
 import type { Translation } from '@portfolio/core';
+import { ARCADE_URL, type SiteFeatures } from './site-features';
 
-/** One entry of the home page index. */
-export interface HomeIndexEntry {
-  readonly number: string;
+/** One entry of the home page index: a section of the site, or a site of its own. */
+export type HomeIndexEntry = {
   readonly label: Translation;
   readonly description: Translation;
-  readonly link: string;
-}
+  /** Shown only while this feature is on. */
+  readonly feature?: keyof SiteFeatures;
+} & ({ readonly link: string } | { readonly href: string });
 
 /**
  * Home page content. Name and role come from PERSON (@portfolio/content).
@@ -20,7 +21,6 @@ export const HOME_CONTENT = {
   indexLabel: { it: 'Indice', en: 'Contents' },
   index: [
     {
-      number: '01',
       label: { it: 'Chi sono', en: 'About' },
       description: {
         it: 'Esperienza, competenze e contatti',
@@ -29,22 +29,29 @@ export const HOME_CONTENT = {
       link: '/about',
     },
     {
-      number: '02',
       label: { it: 'Progetti', en: 'Projects' },
       description: {
         it: 'Progetti di lavoro e personali',
         en: 'Work and personal projects',
       },
       link: '/projects',
+      feature: 'projects',
     },
     {
-      number: '03',
       label: { it: 'Blog', en: 'Blog' },
       description: {
         it: 'Note su frontend, architettura e gestione dei progetti',
         en: 'Notes on frontend, architecture and project management',
       },
       link: '/blog',
+    },
+    {
+      label: { it: 'Natale Arcade', en: 'Xmas Arcade' },
+      description: {
+        it: 'Tre giochi natalizi in pixel art',
+        en: 'Three Christmas pixel-art games',
+      },
+      href: ARCADE_URL,
     },
   ] satisfies HomeIndexEntry[],
 } as const;

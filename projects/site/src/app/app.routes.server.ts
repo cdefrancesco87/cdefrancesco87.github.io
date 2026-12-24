@@ -1,8 +1,19 @@
 import { PrerenderFallback, RenderMode, type ServerRoute } from '@angular/ssr';
 import { PROJECT_SLUGS } from '@portfolio/content';
 import { snapshotArticleSlugs } from '@portfolio/feature-blog';
+import { SITE_FEATURES } from './data/site-features';
 
 const bySlug = (slugs: readonly string[]) => slugs.map((slug) => ({ slug }));
+
+const projectRoutes: ServerRoute[] = [
+  { path: 'projects', renderMode: RenderMode.Prerender },
+  {
+    path: 'projects/:slug',
+    renderMode: RenderMode.Prerender,
+    getPrerenderParams: () => Promise.resolve(bySlug(PROJECT_SLUGS)),
+    fallback: PrerenderFallback.Client,
+  },
+];
 
 /**
  * How each route is rendered. Every known page is prerendered at build time
@@ -13,13 +24,7 @@ const bySlug = (slugs: readonly string[]) => slugs.map((slug) => ({ slug }));
 export const serverRoutes: ServerRoute[] = [
   { path: '', renderMode: RenderMode.Prerender },
   { path: 'about', renderMode: RenderMode.Prerender },
-  { path: 'projects', renderMode: RenderMode.Prerender },
-  {
-    path: 'projects/:slug',
-    renderMode: RenderMode.Prerender,
-    getPrerenderParams: () => Promise.resolve(bySlug(PROJECT_SLUGS)),
-    fallback: PrerenderFallback.Client,
-  },
+  ...(SITE_FEATURES.projects ? projectRoutes : []),
   { path: 'blog', renderMode: RenderMode.Prerender },
   {
     path: 'blog/:slug',

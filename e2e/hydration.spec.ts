@@ -1,8 +1,14 @@
 import { expect, test, type Page } from '@playwright/test';
+import { SITE_FEATURES } from '../projects/site/src/app/data/site-features';
 
 // Prerendered pages are taken over by the app through hydration: it must reuse
 // the HTML without errors (NG05xx) and then apply the visitor's preferences.
-const STATIC_PAGES = ['/', '/about/', '/projects/', '/projects/portfolio/', '/blog/'];
+const STATIC_PAGES = [
+  '/',
+  '/about/',
+  ...(SITE_FEATURES.projects ? ['/projects/', '/projects/portfolio/'] : []),
+  '/blog/',
+];
 
 function collectHydrationErrors(page: Page): string[] {
   const errors: string[] = [];

@@ -2,6 +2,7 @@ import { TestBed } from '@angular/core/testing';
 import { provideRouter } from '@angular/router';
 import { LANGUAGE_STORAGE_KEY, LanguageService } from '@portfolio/core';
 import { App } from './app';
+import { ARCADE_URL } from './data/site-features';
 
 async function renderApp() {
   vi.stubGlobal('matchMedia', () => ({
@@ -32,13 +33,28 @@ describe('App', () => {
     const { host } = await renderApp();
 
     const navigation = host.querySelector('header nav[aria-label="Navigazione principale"]');
-    const links = [...(navigation?.querySelectorAll('a') ?? [])].map((link) =>
+    const links = [...(navigation?.querySelectorAll('a:not([target])') ?? [])].map((link) =>
       link.textContent.trim(),
     );
-    expect(links).toEqual(['Home', 'Chi sono', 'Progetti', 'Blog']);
+    expect(links).toEqual(['Home', 'Chi sono', 'Blog']);
     expect(host.querySelectorAll('main')).toHaveLength(1);
     expect(host.querySelector('main router-outlet')).not.toBeNull();
     expect(host.querySelector('footer')).not.toBeNull();
+  });
+
+  it('links the christmas arcade in a new tab, named per language', async () => {
+    const { fixture, host } = await renderApp();
+    const arcade = () =>
+      host.querySelector<HTMLAnchorElement>(`header nav a[href="${ARCADE_URL}"]`);
+
+    expect(arcade()?.getAttribute('target')).toBe('_blank');
+    expect(arcade()?.getAttribute('rel')).toBe('noopener noreferrer');
+    expect(arcade()?.textContent).toContain('Natale Arcade');
+    expect(arcade()?.textContent).toContain('si apre in una nuova scheda');
+
+    TestBed.inject(LanguageService).choose('en');
+    await fixture.whenStable();
+    expect(arcade()?.textContent).toContain('Xmas Arcade');
   });
 
   it("applies the visitor's saved language once the site has started", async () => {

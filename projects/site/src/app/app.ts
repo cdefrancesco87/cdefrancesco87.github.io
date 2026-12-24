@@ -3,6 +3,7 @@ import { RouterLink, RouterLinkActive, RouterOutlet } from '@angular/router';
 import { contactLinks, fullName, LanguageService, type Language } from '@portfolio/core';
 import { PERSON } from '@portfolio/content';
 import { LanguageFlag, LinkList, SiteLayout } from '@portfolio/ui';
+import { ARCADE_URL, SITE_FEATURES } from './data/site-features';
 import { SITE_TEXTS } from './data/site-texts';
 
 /** Site frame: header with navigation and switches, routed page, footer. */
@@ -16,6 +17,8 @@ export class App {
   private readonly languageService = inject(LanguageService);
 
   protected readonly texts = SITE_TEXTS;
+  protected readonly features = SITE_FEATURES;
+  protected readonly arcadeUrl = ARCADE_URL;
   protected readonly language = this.languageService.language;
 
   protected readonly name = fullName(PERSON);
