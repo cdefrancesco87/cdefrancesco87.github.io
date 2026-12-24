@@ -72,13 +72,13 @@ describe('mapArticles', () => {
     expect(() => mapArticles(contentfulResponse({ items: [badDate] }), LOCALES)).toThrow(/date/);
   });
 
-  it('rejects one slug shared by both languages of an article, as the model requires', () => {
+  it('accepts one slug shared by both languages of the same article', () => {
     const shared = newerArticle();
     shared.fields.slug = { it: 'signals', en: 'signals' };
 
-    expect(() => mapArticles(contentfulResponse({ items: [shared] }), LOCALES)).toThrow(
-      /"signals" is used twice/,
-    );
+    const [article] = mapArticles(contentfulResponse({ items: [shared] }), LOCALES);
+    expect(article.versions.it.slug).toBe('signals');
+    expect(article.versions.en?.slug).toBe('signals');
   });
 
   it('rejects slugs that are not url-safe or used twice, across both languages', () => {

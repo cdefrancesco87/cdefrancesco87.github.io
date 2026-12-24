@@ -17,13 +17,18 @@ export function versionFor(article: Article, language: Language): ShownVersion {
   return { language: 'it', version: article.versions.it, fallback: true };
 }
 
-/** The article and language a slug points to, if any. */
+/**
+ * The article and language a slug points to, if any. When both languages of
+ * an article share the slug, `preferred` (the reader's language) wins.
+ */
 export function findBySlug(
   articles: readonly Article[],
   slug: string | null,
+  preferred: Language = 'it',
 ): { article: Article; language: Language } | undefined {
+  const order = preferred === 'it' ? (['it', 'en'] as const) : (['en', 'it'] as const);
   for (const article of articles) {
-    for (const language of ['it', 'en'] as const) {
+    for (const language of order) {
       if (article.versions[language]?.slug === slug) return { article, language };
     }
   }

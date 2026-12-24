@@ -29,6 +29,14 @@ describe('article view helpers', () => {
     expect(findBySlug([both], 'missing')).toBeUndefined();
   });
 
+  it("prefers the reader's language when both languages share the slug", () => {
+    const shared: Article = { ...both, versions: { it: version('same'), en: version('same') } };
+
+    expect(findBySlug([shared], 'same', 'en')).toEqual({ article: shared, language: 'en' });
+    expect(findBySlug([shared], 'same', 'it')).toEqual({ article: shared, language: 'it' });
+    expect(findBySlug([both], 'ciao', 'en')).toEqual({ article: both, language: 'it' });
+  });
+
   it('names technology tags from the catalogue and keeps other tags as they are', () => {
     expect(tagLabel('tanstack-query', 'it')).toBe('TanStack Query');
     expect(tagLabel('angular', 'en')).toBe('Angular');

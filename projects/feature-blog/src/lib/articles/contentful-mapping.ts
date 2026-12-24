@@ -94,11 +94,15 @@ function mapArticle(entry: unknown, context: Context): Article {
   };
 }
 
-/** Throws unless every slug, in either language, is used once. */
+/**
+ * Throws unless every slug, in either language, belongs to one article. Both
+ * languages of the same article may share a slug: the page then shows the
+ * reader's language.
+ */
 export function assertUniqueSlugs(articles: readonly Article[]): void {
   const seen = new Set<string>();
   for (const article of articles) {
-    for (const { slug } of Object.values(article.versions)) {
+    for (const slug of new Set(Object.values(article.versions).map((version) => version.slug))) {
       if (seen.has(slug)) throw new ArticleValidationError(`slug "${slug}" is used twice`);
       seen.add(slug);
     }

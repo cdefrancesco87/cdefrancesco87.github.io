@@ -30,7 +30,8 @@ holds the content model as code.
 | `publishDate` | Date      | no        | required; "latest" means newest by this date                            |
 
 Contentful's `unique` applies per locale; the site and the snapshot script also reject a slug
-used in both languages. A translation exists when title, slug, excerpt and body are all filled
+used by two different articles. Both languages of one article may share a slug: its page then
+shows the reader's language. A translation exists when title, slug, excerpt and body are all filled
 in that language.
 
 `0001-create-article.test.mjs` checks the model offline against contentful-migration's own
