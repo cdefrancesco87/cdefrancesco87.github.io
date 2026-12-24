@@ -25,6 +25,15 @@ test.describe('navigation between sections', () => {
     ).toBeVisible();
   });
 
+  test('lays the page out in a column up to 1024 px wide on a large screen', async ({ page }) => {
+    await page.setViewportSize({ width: 1440, height: 900 });
+    await page.goto('/');
+
+    const header = await page.locator('header').first().boundingBox();
+    expect(header?.width).toBeGreaterThan(900);
+    expect(header?.width).toBeLessThanOrEqual(1024);
+  });
+
   test('opens a deep link directly with status 200 and survives a refresh', async ({ page }) => {
     const response = await page.goto('/about');
     expect(response?.status()).toBe(200);
