@@ -43,6 +43,31 @@ describe('SiteLayout', () => {
     }
   });
 
+  it('slants the stripes of both candy canes the way the frame does', async () => {
+    const fixture = TestBed.createComponent(Host);
+    await fixture.whenStable();
+    const host = fixture.nativeElement as HTMLElement;
+
+    // The right cane is the left one mirrored, so its pattern turns the other way to undo the flip.
+    const rotations = [...host.querySelectorAll('[data-decoration="candy-cane"] pattern')].map(
+      (pattern) => pattern.getAttribute('patternTransform'),
+    );
+    expect(rotations).toEqual(['rotate(45)', 'rotate(-45)']);
+  });
+
+  it('paints the candy canes solid red where the stripes cannot be drawn', async () => {
+    const fixture = TestBed.createComponent(Host);
+    await fixture.whenStable();
+    const host = fixture.nativeElement as HTMLElement;
+
+    const paints = [...host.querySelectorAll('[data-decoration="candy-cane"] *')]
+      .flatMap((element) => [element.getAttribute('fill'), element.getAttribute('stroke')])
+      .filter((paint) => paint?.startsWith('url'));
+    expect(paints.length).toBeGreaterThan(0);
+    for (const paint of paints)
+      expect(paint).toMatch(/^url\(#cane-stripes-(left|right)\) #c8102e$/);
+  });
+
   it('starts with a skip link that targets the main content', async () => {
     const fixture = TestBed.createComponent(Host);
     await fixture.whenStable();
