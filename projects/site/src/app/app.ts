@@ -2,7 +2,7 @@ import { ChangeDetectionStrategy, Component, computed, inject } from '@angular/c
 import { RouterLink, RouterLinkActive, RouterOutlet } from '@angular/router';
 import { contactLinks, fullName, LanguageService, type Language } from '@portfolio/core';
 import { PERSON } from '@portfolio/content';
-import { LanguageFlag, LinkList, SantaSprite, SiteLayout } from '@portfolio/ui';
+import { CollapsibleNav, LanguageFlag, LinkList, SantaSprite, SiteLayout } from '@portfolio/ui';
 import { ARCADE_URL, SITE_FEATURES } from './data/site-features';
 import { SITE_TEXTS } from './data/site-texts';
 
@@ -14,6 +14,7 @@ import { SITE_TEXTS } from './data/site-texts';
     RouterLink,
     RouterLinkActive,
     SiteLayout,
+    CollapsibleNav,
     LanguageFlag,
     LinkList,
     SantaSprite,

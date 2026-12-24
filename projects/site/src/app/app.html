@@ -1,66 +1,71 @@
 <ui-site-layout [skipLinkLabel]="texts.skipLink[language()]">
-  <div siteHeader class="flex items-center justify-between gap-4">
-    <nav
-      [attr.aria-label]="texts.mainNavigation[language()]"
-      class="flex min-w-0 flex-wrap items-center gap-x-5 gap-y-2 whitespace-nowrap sm:gap-x-6"
+  <div siteHeader class="flex flex-wrap items-center justify-between gap-x-4 gap-y-3">
+    <ui-collapsible-nav
+      [openLabel]="texts.menu[language()]"
+      [closeLabel]="texts.closeMenu[language()]"
     >
-      <a
-        routerLink="/"
-        routerLinkActive="text-accent"
-        [routerLinkActiveOptions]="{ exact: true }"
-        ariaCurrentWhenActive="page"
-        class="font-medium hover:text-accent"
+      <nav
+        [attr.aria-label]="texts.mainNavigation[language()]"
+        class="flex flex-col whitespace-nowrap border-t border-border pt-2 sm:flex-row sm:items-center sm:gap-x-6 sm:border-t-0 sm:pt-0 [&>a]:py-3 sm:[&>a]:py-0"
       >
-        {{ texts.home[language()] }}
-      </a>
-      <a
-        routerLink="/about"
-        routerLinkActive="text-accent"
-        ariaCurrentWhenActive="page"
-        class="font-medium hover:text-accent"
-      >
-        {{ texts.about[language()] }}
-      </a>
-      @if (features.projects) {
         <a
-          routerLink="/projects"
+          routerLink="/"
+          routerLinkActive="text-accent"
+          [routerLinkActiveOptions]="{ exact: true }"
+          ariaCurrentWhenActive="page"
+          class="font-medium hover:text-accent"
+        >
+          {{ texts.home[language()] }}
+        </a>
+        <a
+          routerLink="/about"
           routerLinkActive="text-accent"
           ariaCurrentWhenActive="page"
           class="font-medium hover:text-accent"
         >
-          {{ texts.projects[language()] }}
+          {{ texts.about[language()] }}
         </a>
-      }
-      <a
-        routerLink="/blog"
-        routerLinkActive="text-accent"
-        ariaCurrentWhenActive="page"
-        class="font-medium hover:text-accent"
-      >
-        {{ texts.blog[language()] }}
-      </a>
-      <a
-        [href]="arcadeUrl"
-        target="_blank"
-        rel="noopener noreferrer"
-        class="inline-flex items-center gap-1.5 font-medium text-festive hover:underline"
-      >
-        {{ texts.arcade[language()] }}
-        <svg
-          aria-hidden="true"
-          class="size-3"
-          viewBox="0 0 24 24"
-          fill="none"
-          stroke="currentColor"
-          stroke-width="2.2"
-          stroke-linecap="round"
-          stroke-linejoin="round"
+        @if (features.projects) {
+          <a
+            routerLink="/projects"
+            routerLinkActive="text-accent"
+            ariaCurrentWhenActive="page"
+            class="font-medium hover:text-accent"
+          >
+            {{ texts.projects[language()] }}
+          </a>
+        }
+        <a
+          routerLink="/blog"
+          routerLinkActive="text-accent"
+          ariaCurrentWhenActive="page"
+          class="font-medium hover:text-accent"
         >
-          <path d="M7 17L17 7M9 7h8v8" />
-        </svg>
-        <span class="sr-only">({{ texts.opensInNewTab[language()] }})</span>
-      </a>
-    </nav>
+          {{ texts.blog[language()] }}
+        </a>
+        <a
+          [href]="arcadeUrl"
+          target="_blank"
+          rel="noopener noreferrer"
+          class="inline-flex items-center gap-1.5 font-medium text-festive hover:underline"
+        >
+          {{ texts.arcade[language()] }}
+          <svg
+            aria-hidden="true"
+            class="size-3"
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="2.2"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+          >
+            <path d="M7 17L17 7M9 7h8v8" />
+          </svg>
+          <span class="sr-only">({{ texts.opensInNewTab[language()] }})</span>
+        </a>
+      </nav>
+    </ui-collapsible-nav>
     <ui-language-flag
       [target]="otherLanguage()"
       [label]="texts.switchLanguage[language()]"

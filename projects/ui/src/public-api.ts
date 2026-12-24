@@ -5,6 +5,7 @@ export * from './lib/theme/portfolio-preset';
 export * from './lib/molecules/choice-switch/choice-switch';
 export * from './lib/molecules/language-flag/language-flag';
 export * from './lib/organisms/snowfall/snowfall';
+export * from './lib/organisms/collapsible-nav/collapsible-nav';
 export * from './lib/atoms/santa-sprite/santa-sprite';
 export * from './lib/templates/site-layout/site-layout';
 export * from './lib/atoms/section-heading/section-heading';
