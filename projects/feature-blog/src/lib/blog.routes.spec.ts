@@ -86,13 +86,17 @@ describe('blog list', () => {
     expect(host.textContent).toContain('Nessun articolo ancora.');
   });
 
-  it('points to projects and contacts when no articles can be loaded', async () => {
+  // Only links to pages that always exist: the site may hide its projects.
+  it('points to the home page and contacts when no articles can be loaded', async () => {
     const { host } = await open('/', () => Promise.reject(new Error('down')));
     await vi.waitFor(() => {
       expect(host.textContent).toContain('Articoli non disponibili');
     });
 
-    expect(host.querySelector('a[href="/projects"]')).not.toBeNull();
+    const links = [...host.querySelectorAll('[role="status"] a')].map((link) =>
+      link.getAttribute('href'),
+    );
+    expect(links).toEqual(['/', '/about#contacts']);
   });
 });
 
