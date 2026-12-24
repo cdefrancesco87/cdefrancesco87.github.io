@@ -25,6 +25,37 @@ test.describe('christmas decorations', () => {
     await expect(page.getByText('Buone feste!')).toBeHidden();
   });
 
+  test('stand the candy canes on the side stripes of the frame', async ({ page }) => {
+    await page.clock.setFixedTime(new Date('2026-12-24T10:00:00'));
+    await page.goto('/');
+
+    const geometry = await page.evaluate(() => {
+      const frame = document.querySelector<HTMLElement>('ui-site-layout .frame');
+      const canes = [...document.querySelectorAll('[data-decoration="candy-cane"]')];
+      const shafts = [...document.querySelectorAll('[data-cane-shaft]')];
+      if (!frame || canes.length !== 2 || shafts.length !== 2) return null;
+      const box = frame.getBoundingClientRect();
+      const border = parseFloat(getComputedStyle(frame).borderLeftWidth);
+      const [left, right] = shafts.map((shaft) => shaft.getBoundingClientRect());
+      return {
+        border,
+        stripes: { left: [box.left, box.left + border], right: [box.right - border, box.right] },
+        shafts: { left: [left.left, left.right], right: [right.left, right.right] },
+        tops: canes.map((cane) => cane.getBoundingClientRect().top + window.scrollY),
+      };
+    });
+
+    expect(geometry).not.toBeNull();
+    if (!geometry) return;
+    for (const side of ['left', 'right'] as const) {
+      const [stripeStart, stripeEnd] = geometry.stripes[side];
+      const [shaftStart, shaftEnd] = geometry.shafts[side];
+      expect(Math.abs(shaftStart - stripeStart)).toBeLessThanOrEqual(0.5);
+      expect(Math.abs(shaftEnd - stripeEnd)).toBeLessThanOrEqual(0.5);
+    }
+    for (const top of geometry.tops) expect(top).toBeGreaterThanOrEqual(0);
+  });
+
   test('hold still for visitors who reduce motion', async ({ page }) => {
     await page.clock.setFixedTime(new Date('2026-12-24T10:00:00'));
     await page.emulateMedia({ reducedMotion: 'reduce' });
