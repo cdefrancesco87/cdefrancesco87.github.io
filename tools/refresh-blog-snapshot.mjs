@@ -24,7 +24,9 @@ const { articleImageUrls, withImageUrls } = await importTypeScript(
 export const SNAPSHOT_FOLDER = 'projects/feature-blog/snapshot';
 /** Images are saved at this width at most (Images API `w`); enough for the article page. */
 const IMAGE_WIDTH = 1200;
-const IMAGE_EXTENSIONS = new Set(['.jpg', '.jpeg', '.png', '.webp', '.gif', '.avif']);
+const IMAGE_EXTENSIONS = new Set(['.jpg', '.jpeg', '.png', '.webp', '.gif', '.avif', '.svg']);
+/** Vector images the Images API does not resize: downloaded as they are. */
+const NOT_RESIZED = new Set(['.svg']);
 
 /** The Content Delivery API request for the latest articles in every locale. */
 export function snapshotRequestUrl({ spaceId, environment }) {
@@ -56,9 +58,9 @@ async function previousCount(folder) {
   }
 }
 
-/** Downloads one image as `file`. */
+/** Downloads one image as `file`, at IMAGE_WIDTH at most unless it is a vector image. */
 async function downloadImage(fetch, url, file) {
-  const response = await fetch(`${url}?w=${IMAGE_WIDTH}`);
+  const response = await fetch(NOT_RESIZED.has(extname(file)) ? url : `${url}?w=${IMAGE_WIDTH}`);
   if (!response.ok) throw new Error(`Image ${url} answered ${response.status}`);
   return { file, bytes: Buffer.from(await response.arrayBuffer()) };
 }
