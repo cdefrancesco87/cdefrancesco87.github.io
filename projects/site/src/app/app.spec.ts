@@ -1,6 +1,6 @@
 import { TestBed } from '@angular/core/testing';
 import { provideRouter } from '@angular/router';
-import { LANGUAGE_STORAGE_KEY, LanguageService, ThemeService } from '@portfolio/core';
+import { LANGUAGE_STORAGE_KEY, LanguageService } from '@portfolio/core';
 import { App } from './app';
 
 async function renderApp() {
@@ -73,12 +73,11 @@ describe('App', () => {
     expect(host.querySelector('header nav')?.getAttribute('aria-label')).toBe('Main navigation');
   });
 
-  it('switches the theme from the theme switch', async () => {
-    const { fixture, toggle } = await renderApp();
+  it('offers no theme switch: the site has one theme for now', async () => {
+    const { host, toggle } = await renderApp();
 
-    toggle('Scuro')?.click();
-    await fixture.whenStable();
-
-    expect(TestBed.inject(ThemeService).theme()).toBe('dark');
+    expect(host.querySelector('[aria-labelledby]')?.textContent ?? '').not.toContain('Tema');
+    expect(toggle('Scuro')).toBeUndefined();
+    expect(host.textContent).not.toContain('Tema');
   });
 });

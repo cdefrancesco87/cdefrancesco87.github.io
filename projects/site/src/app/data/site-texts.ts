@@ -9,10 +9,6 @@ export const SITE_TEXTS = {
   projects: { it: 'Progetti', en: 'Projects' },
   blog: { it: 'Blog', en: 'Blog' },
   language: { it: 'Lingua', en: 'Language' },
-  theme: { it: 'Tema', en: 'Theme' },
-  themeSystem: { it: 'Auto', en: 'Auto' },
-  themeLight: { it: 'Chiaro', en: 'Light' },
-  themeDark: { it: 'Scuro', en: 'Dark' },
   notFoundTitle: { it: 'Pagina non trovata', en: 'Page not found' },
   notFoundMessage: {
     it: 'Questa pagina non esiste o è stata spostata.',

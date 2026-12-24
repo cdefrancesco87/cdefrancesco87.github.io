@@ -2,6 +2,7 @@ import {
   DestroyRef,
   DOCUMENT,
   Injectable,
+  InjectionToken,
   PLATFORM_ID,
   computed,
   effect,
@@ -29,6 +30,15 @@ export const THEME_STORAGE_KEY = 'portfolio.theme';
 const DARK_QUERY = '(prefers-color-scheme: dark)';
 
 /**
+ * A theme the whole site uses whatever the visitor saved or the system
+ * prefers; null (the default) lets the preference decide. The head script
+ * (apply-saved-preferences.js) holds the same value for the first paint.
+ */
+export const FIXED_THEME = new InjectionToken<Theme | null>('FIXED_THEME', {
+  factory: () => null,
+});
+
+/**
  * Owns the theme for the whole site (every section shares this singleton).
  * Applies it as `data-theme` on `<html>`, which switches tokens, PrimeNG and
  * Tailwind together, and persists the visitor's choice.
@@ -37,6 +47,7 @@ const DARK_QUERY = '(prefers-color-scheme: dark)';
 export class ThemeService {
   private readonly root = inject(DOCUMENT).documentElement;
   private readonly systemPrefersDark = signal(false);
+  private readonly fixedTheme = inject(FIXED_THEME);
 
   /** The visitor's choice; `system` until they pick one. */
   readonly preference = signal<ThemePreference>(
@@ -45,6 +56,7 @@ export class ThemeService {
 
   /** The theme actually applied, with `system` resolved. */
   readonly theme = computed<Theme>(() => {
+    if (this.fixedTheme) return this.fixedTheme;
     const preference = this.preference();
     if (preference !== 'system') return preference;
     return this.systemPrefersDark() ? 'dark' : 'light';
