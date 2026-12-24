@@ -63,14 +63,20 @@ describe('App', () => {
     ]);
   });
 
-  it('switches the interface language from the language switch', async () => {
-    const { fixture, host, toggle } = await renderApp();
+  it('switches language with the flag of the other one, and back', async () => {
+    const { fixture, host } = await renderApp();
+    const flag = () => host.querySelector<HTMLButtonElement>('header ui-language-flag button');
 
-    toggle('EN')?.click();
+    expect(flag()?.getAttribute('aria-label')).toBe('Read in English');
+    flag()?.click();
     await fixture.whenStable();
 
     expect(TestBed.inject(LanguageService).language()).toBe('en');
     expect(host.querySelector('header nav')?.getAttribute('aria-label')).toBe('Main navigation');
+    expect(flag()?.getAttribute('aria-label')).toBe('Leggi in italiano');
+    flag()?.click();
+    await fixture.whenStable();
+    expect(TestBed.inject(LanguageService).language()).toBe('it');
   });
 
   it('offers no theme switch: the site has one theme for now', async () => {

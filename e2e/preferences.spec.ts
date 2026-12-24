@@ -1,8 +1,4 @@
-import { expect, test, type Page } from '@playwright/test';
-
-function toggle(page: Page, group: string, option: string) {
-  return page.getByRole('group', { name: group }).getByRole('button', { name: option });
-}
+import { expect, test } from '@playwright/test';
 
 test.describe('theme', () => {
   test('stays dark with a light system and a saved light choice, with no switch', async ({
@@ -44,7 +40,7 @@ test.describe('language', () => {
       (window as unknown as { marker: boolean }).marker = true;
     });
 
-    await toggle(page, 'Lingua', 'EN').click();
+    await page.getByRole('button', { name: 'Read in English' }).click();
 
     await expect(page.getByRole('heading', { level: 1, name: 'About' })).toBeVisible();
     await expect(page.locator('html')).toHaveAttribute('lang', 'en');
@@ -56,7 +52,7 @@ test.describe('language', () => {
 
   test('keeps the chosen language after a reload', async ({ page }) => {
     await page.goto('/');
-    await toggle(page, 'Lingua', 'EN').click();
+    await page.getByRole('button', { name: 'Read in English' }).click();
 
     await page.reload();
 
