@@ -21,6 +21,7 @@ test.describe('christmas decorations', () => {
     await expect(page.locator('html')).not.toHaveAttribute('data-season', /.+/);
     await expect(page.locator('ui-snowfall')).toBeHidden();
     await expect(page.locator('[data-decoration="snow-cap"]')).toBeHidden();
+    await expect(page.locator('footer ui-santa-sprite')).toBeHidden();
     await expect(page.getByText('Buone feste!')).toBeHidden();
   });
 
