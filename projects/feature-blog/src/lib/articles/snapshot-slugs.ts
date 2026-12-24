@@ -9,7 +9,7 @@ export async function snapshotArticleSlugs(
   load: () => Promise<unknown> = loadSnapshotFile,
 ): Promise<string[]> {
   const snapshot = parseSnapshot(await load());
-  return (snapshot?.articles ?? []).flatMap((article) =>
-    Object.values(article.versions).map((version) => version.slug),
-  );
+  return (snapshot?.articles ?? []).flatMap((article) => [
+    ...new Set(Object.values(article.versions).map((version) => version.slug)),
+  ]);
 }
