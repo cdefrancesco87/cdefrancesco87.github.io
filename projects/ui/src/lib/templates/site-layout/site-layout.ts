@@ -8,8 +8,9 @@ import {
 
 /**
  * Page frame of the site: skip link, header, main content and footer, in a
- * narrow, readable column. Content is projected: put `siteHeader` and
- * `siteFooter` on the elements for those areas; everything else goes in main.
+ * column up to 1024 px wide (long text keeps its own reading width). Content
+ * is projected: put `siteHeader` and `siteFooter` on the elements for those
+ * areas; everything else goes in main.
  */
 @Component({
   selector: 'ui-site-layout',
@@ -21,7 +22,7 @@ import {
     >
       {{ skipLinkLabel() }}
     </a>
-    <div class="mx-auto flex min-h-dvh max-w-3xl flex-col px-5 sm:px-8">
+    <div class="mx-auto flex min-h-dvh max-w-5xl flex-col px-5 sm:px-8">
       <header class="border-b border-border py-5">
         <ng-content select="[siteHeader]" />
       </header>

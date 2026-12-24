@@ -33,9 +33,9 @@ interface ShownEntry {
       <h2 class="font-mono text-xs uppercase tracking-widest text-text-muted">
         {{ content.indexLabel[language()] }}
       </h2>
-      <ol class="mt-4 border-t border-border">
+      <ol class="mt-4 grid gap-x-6 border-t border-border sm:grid-cols-3 sm:border-t-0">
         @for (entry of entries; track entry.number) {
-          <li class="border-b border-border">
+          <li class="border-b border-border sm:border-t">
             @if (entry.link) {
               <a
                 [routerLink]="entry.link"
