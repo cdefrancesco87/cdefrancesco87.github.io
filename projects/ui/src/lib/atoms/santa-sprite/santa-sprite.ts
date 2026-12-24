@@ -53,8 +53,9 @@ const BODY: readonly (readonly [number, number, number, number, string])[] = [
     </svg>
   `,
   styles: `
+    /* No display here: an unlayered rule would beat the site's utility
+       classes (hidden christmas:inline-block) that decide when it shows. */
     :host {
-      display: inline-block;
       line-height: 0;
     }
     .arm {
