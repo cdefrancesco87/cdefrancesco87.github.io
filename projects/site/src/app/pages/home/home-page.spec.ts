@@ -1,6 +1,7 @@
 import { TestBed } from '@angular/core/testing';
 import { provideRouter } from '@angular/router';
 import { LanguageService } from '@portfolio/core';
+import { ARCADE_URL } from '../../data/site-features';
 import { HomePage } from './home-page';
 
 async function render() {
@@ -26,13 +27,16 @@ describe('HomePage', () => {
     const { host } = await render();
 
     const links = [...host.querySelectorAll('nav a')];
-    expect(links.map((link) => link.getAttribute('href'))).toEqual([
-      '/about',
-      '/projects',
-      '/blog',
+    expect(links.map((link) => link.getAttribute('href'))).toEqual(['/about', '/blog', ARCADE_URL]);
+    expect(links.map((link) => link.querySelector('span')?.textContent.trim())).toEqual([
+      '01',
+      '02',
+      '03',
     ]);
     expect(links[0]?.textContent).toContain('Chi sono');
-    expect(links[1]?.textContent).toContain('Progetti');
+    expect(links[2]?.textContent).toContain('Natale Arcade');
+    expect(links[2]?.getAttribute('target')).toBe('_blank');
+    expect(links[2]?.textContent).toContain('si apre in una nuova scheda');
   });
 
   it('follows the language switch', async () => {

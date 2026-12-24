@@ -2,6 +2,7 @@ import { RenderMode, type ServerRoute } from '@angular/ssr';
 import { PROJECT_SLUGS } from '@portfolio/content';
 import { snapshotArticleSlugs } from '@portfolio/feature-blog';
 import { serverRoutes } from './app.routes.server';
+import { SITE_FEATURES } from './data/site-features';
 
 function route(path: string): ServerRoute | undefined {
   return serverRoutes.find((entry) => entry.path === path);
@@ -14,13 +15,18 @@ async function prerenderParams(path: string): Promise<Record<string, string>[]> 
 }
 
 describe('server routes', () => {
-  it('prerenders the home, about, projects and blog pages', () => {
-    for (const path of ['', 'about', 'projects', 'blog']) {
+  it('prerenders the home, about and blog pages', () => {
+    for (const path of ['', 'about', 'blog']) {
       expect(route(path)?.renderMode).toBe(RenderMode.Prerender);
     }
   });
 
-  it('prerenders one page per project', async () => {
+  it.runIf(!SITE_FEATURES.projects)('prerenders no project page while they are hidden', () => {
+    expect(route('projects')).toBeUndefined();
+    expect(route('projects/:slug')).toBeUndefined();
+  });
+
+  it.runIf(SITE_FEATURES.projects)('prerenders one page per project', async () => {
     expect(await prerenderParams('projects/:slug')).toEqual(
       PROJECT_SLUGS.map((slug) => ({ slug })),
     );

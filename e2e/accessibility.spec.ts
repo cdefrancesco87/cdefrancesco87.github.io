@@ -1,5 +1,6 @@
 import AxeBuilder from '@axe-core/playwright';
 import { expect, test } from '@playwright/test';
+import { SITE_FEATURES } from '../projects/site/src/app/data/site-features';
 
 // Quality gate: zero serious or critical violations, targeting WCAG 2.2 AA,
 // on every page in both themes.
@@ -8,9 +9,13 @@ const BLOCKING_IMPACTS = new Set(['serious', 'critical']);
 const PAGES = [
   { path: '/', heading: 'Claudio De Francesco' },
   { path: '/about', heading: 'Chi sono' },
-  { path: '/projects', heading: 'Progetti' },
-  { path: '/projects/portfolio', heading: 'Questo portfolio' },
-  { path: '/projects/no-such-project', heading: 'Progetto non trovato' },
+  ...(SITE_FEATURES.projects
+    ? [
+        { path: '/projects', heading: 'Progetti' },
+        { path: '/projects/portfolio', heading: 'Questo portfolio' },
+        { path: '/projects/no-such-project', heading: 'Progetto non trovato' },
+      ]
+    : []),
   { path: '/blog', heading: 'Blog' },
   { path: '/does-not-exist', heading: 'Pagina non trovata' },
 ];

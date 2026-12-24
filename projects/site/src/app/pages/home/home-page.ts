@@ -2,7 +2,19 @@ import { ChangeDetectionStrategy, Component, inject } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import { PERSON } from '@portfolio/content';
 import { fullName, LanguageService } from '@portfolio/core';
-import { HOME_CONTENT } from '../../data/home-content';
+import type { Translation } from '@portfolio/core';
+import { HOME_CONTENT, type HomeIndexEntry } from '../../data/home-content';
+import { SITE_FEATURES } from '../../data/site-features';
+import { SITE_TEXTS } from '../../data/site-texts';
+
+/** An index entry as shown: numbered by its place among the entries shown. */
+interface ShownEntry {
+  readonly number: string;
+  readonly label: Translation;
+  readonly description: Translation;
+  readonly link?: string;
+  readonly href?: string;
+}
 
 /** Home: who the person is, then an index of the site's sections. */
 @Component({
@@ -22,18 +34,34 @@ import { HOME_CONTENT } from '../../data/home-content';
         {{ content.indexLabel[language()] }}
       </h2>
       <ol class="mt-4 border-t border-border">
-        @for (entry of content.index; track entry.link) {
+        @for (entry of entries; track entry.number) {
           <li class="border-b border-border">
-            <a
-              [routerLink]="entry.link"
-              class="group grid grid-cols-[3rem_1fr] items-baseline gap-x-4 py-5 hover:text-accent"
-            >
-              <span class="font-mono text-sm text-text-muted">{{ entry.number }}</span>
-              <span class="text-xl font-medium">{{ entry.label[language()] }}</span>
-              <span class="col-start-2 text-sm text-text-muted">
-                {{ entry.description[language()] }}
-              </span>
-            </a>
+            @if (entry.link) {
+              <a
+                [routerLink]="entry.link"
+                class="group grid grid-cols-[3rem_1fr] items-baseline gap-x-4 py-5 hover:text-accent"
+              >
+                <span class="font-mono text-sm text-text-muted">{{ entry.number }}</span>
+                <span class="text-xl font-medium">{{ entry.label[language()] }}</span>
+                <span class="col-start-2 text-sm text-text-muted">
+                  {{ entry.description[language()] }}
+                </span>
+              </a>
+            } @else {
+              <a
+                [href]="entry.href"
+                target="_blank"
+                rel="noopener noreferrer"
+                class="group grid grid-cols-[3rem_1fr] items-baseline gap-x-4 py-5 hover:text-festive"
+              >
+                <span class="font-mono text-sm text-festive">{{ entry.number }}</span>
+                <span class="text-xl font-medium">{{ entry.label[language()] }} ↗</span>
+                <span class="col-start-2 text-sm text-text-muted">
+                  {{ entry.description[language()]
+                  }}<span class="sr-only"> ({{ opensInNewTab[language()] }})</span>
+                </span>
+              </a>
+            }
           </li>
         }
       </ol>
@@ -43,6 +71,15 @@ import { HOME_CONTENT } from '../../data/home-content';
 })
 export class HomePage {
   protected readonly content = HOME_CONTENT;
+  protected readonly opensInNewTab = SITE_TEXTS.opensInNewTab;
+  protected readonly entries: ShownEntry[] = (HOME_CONTENT.index as readonly HomeIndexEntry[])
+    .filter((entry) => entry.feature === undefined || SITE_FEATURES[entry.feature])
+    .map((entry, index) => ({
+      number: String(index + 1).padStart(2, '0'),
+      label: entry.label,
+      description: entry.description,
+      ...('link' in entry ? { link: entry.link } : { href: entry.href }),
+    }));
   protected readonly person = PERSON;
   protected readonly name = fullName(PERSON);
   protected readonly language = inject(LanguageService).language;

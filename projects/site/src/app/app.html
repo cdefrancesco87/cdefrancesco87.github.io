@@ -18,14 +18,16 @@
       >
         {{ texts.about[language()] }}
       </a>
-      <a
-        routerLink="/projects"
-        routerLinkActive="text-accent"
-        ariaCurrentWhenActive="page"
-        class="font-medium hover:text-accent"
-      >
-        {{ texts.projects[language()] }}
-      </a>
+      @if (features.projects) {
+        <a
+          routerLink="/projects"
+          routerLinkActive="text-accent"
+          ariaCurrentWhenActive="page"
+          class="font-medium hover:text-accent"
+        >
+          {{ texts.projects[language()] }}
+        </a>
+      }
       <a
         routerLink="/blog"
         routerLinkActive="text-accent"
@@ -33,6 +35,27 @@
         class="font-medium hover:text-accent"
       >
         {{ texts.blog[language()] }}
+      </a>
+      <a
+        [href]="arcadeUrl"
+        target="_blank"
+        rel="noopener noreferrer"
+        class="inline-flex items-center gap-1.5 font-medium text-festive hover:underline"
+      >
+        {{ texts.arcade[language()] }}
+        <svg
+          aria-hidden="true"
+          class="size-3"
+          viewBox="0 0 24 24"
+          fill="none"
+          stroke="currentColor"
+          stroke-width="2.2"
+          stroke-linecap="round"
+          stroke-linejoin="round"
+        >
+          <path d="M7 17L17 7M9 7h8v8" />
+        </svg>
+        <span class="sr-only">({{ texts.opensInNewTab[language()] }})</span>
       </a>
     </nav>
     <ui-language-flag
