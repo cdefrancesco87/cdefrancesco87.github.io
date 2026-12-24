@@ -31,7 +31,7 @@ import { Snowfall } from '../../organisms/snowfall/snowfall';
     </a>
     <ui-snowfall class="hidden christmas:block" />
     <div
-      class="frame relative mx-auto flex min-h-dvh max-w-5xl flex-col px-5 sm:px-8 christmas:my-10 christmas:min-h-[calc(100dvh-5rem)] christmas:w-[calc(100%-4rem)] christmas:bg-surface christmas:shadow-raised"
+      class="frame relative mx-auto flex min-h-dvh max-w-5xl flex-col px-5 sm:px-8 christmas:mt-16 christmas:mb-10 christmas:min-h-[calc(100dvh-6.5rem)] christmas:w-[calc(100%-4rem)] christmas:bg-surface christmas:shadow-raised"
     >
       <svg
         data-decoration="snow-cap"
@@ -45,48 +45,50 @@ import { Snowfall } from '../../organisms/snowfall/snowfall';
           fill="#ffffff"
         />
       </svg>
-      <svg
-        data-decoration="candy-cane"
-        aria-hidden="true"
-        class="pointer-events-none absolute -top-11 -left-8 z-20 hidden h-16 w-9 christmas:block"
-        viewBox="0 0 32 56"
-      >
-        <path
-          d="M22 52 V18 a8 8 0 0 0 -16 0"
-          fill="none"
-          stroke="#ffffff"
-          stroke-width="7"
-          stroke-linecap="round"
-        />
-        <path
-          d="M22 52 V18 a8 8 0 0 0 -16 0"
-          fill="none"
-          stroke="#c8102e"
-          stroke-width="7"
-          stroke-dasharray="4 5"
-        />
-      </svg>
-      <svg
-        data-decoration="candy-cane"
-        aria-hidden="true"
-        class="pointer-events-none absolute -top-11 -right-8 z-20 hidden h-16 w-9 christmas:block"
-        viewBox="0 0 32 56"
-      >
-        <path
-          d="M10 52 V18 a8 8 0 0 1 16 0"
-          fill="none"
-          stroke="#ffffff"
-          stroke-width="7"
-          stroke-linecap="round"
-        />
-        <path
-          d="M10 52 V18 a8 8 0 0 1 16 0"
-          fill="none"
-          stroke="#c8102e"
-          stroke-width="7"
-          stroke-dasharray="4 5"
-        />
-      </svg>
+      <!--
+        Candy canes on the two front posts: each shaft is the side stripe of the
+        frame carried up through the snow (same 12 px width and stripes), with
+        the hook curling outwards. The right one is the left one mirrored.
+      -->
+      @for (side of caneSides; track side) {
+        <svg
+          data-decoration="candy-cane"
+          aria-hidden="true"
+          class="pointer-events-none absolute -top-[58px] hidden h-[58px] w-[34px] drop-shadow-[0_2px_2px_rgb(0_0_0/0.35)] christmas:block"
+          [style.left.px]="side === 'left' ? -34 : null"
+          [style.right.px]="side === 'right' ? -34 : null"
+          [style.transform]="side === 'right' ? 'scaleX(-1)' : null"
+          viewBox="0 0 34 58"
+        >
+          <defs>
+            <pattern
+              [attr.id]="'cane-stripes-' + side"
+              width="24"
+              height="24"
+              patternUnits="userSpaceOnUse"
+              patternTransform="rotate(45)"
+            >
+              <rect width="24" height="24" fill="#ffffff" />
+              <rect width="12" height="24" fill="#c8102e" />
+            </pattern>
+          </defs>
+          <path
+            d="M28 17 A11 11 0 0 0 6 17 V26"
+            fill="none"
+            [attr.stroke]="'url(#cane-stripes-' + side + ')'"
+            stroke-width="12"
+          />
+          <circle cx="6" cy="26" r="6" [attr.fill]="'url(#cane-stripes-' + side + ')'" />
+          <rect
+            data-cane-shaft
+            x="22"
+            y="17"
+            width="12"
+            height="41"
+            [attr.fill]="'url(#cane-stripes-' + side + ')'"
+          />
+        </svg>
+      }
       <header class="border-b border-border py-5">
         <ng-content select="[siteHeader]" />
       </header>
@@ -110,6 +112,8 @@ import { Snowfall } from '../../organisms/snowfall/snowfall';
 export class SiteLayout {
   /** Text of the "skip to content" link, first stop for keyboard users. */
   readonly skipLinkLabel = input.required<string>();
+
+  protected readonly caneSides = ['left', 'right'] as const;
 
   private readonly main = viewChild.required<ElementRef<HTMLElement>>('main');
 
