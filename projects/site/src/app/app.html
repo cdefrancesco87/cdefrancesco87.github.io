@@ -1,6 +1,9 @@
 <ui-site-layout [skipLinkLabel]="texts.skipLink[language()]">
-  <div siteHeader class="flex flex-wrap items-center justify-between gap-4">
-    <nav [attr.aria-label]="texts.mainNavigation[language()]" class="flex items-center gap-6">
+  <div siteHeader class="flex items-center justify-between gap-4">
+    <nav
+      [attr.aria-label]="texts.mainNavigation[language()]"
+      class="flex min-w-0 flex-wrap items-center gap-x-5 gap-y-2 whitespace-nowrap sm:gap-x-6"
+    >
       <a
         routerLink="/"
         routerLinkActive="text-accent"

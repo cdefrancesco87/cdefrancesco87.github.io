@@ -36,19 +36,19 @@ import { Snowfall } from '../../organisms/snowfall/snowfall';
       <svg
         data-decoration="snow-cap"
         aria-hidden="true"
-        class="pointer-events-none absolute -top-5 -right-5 -left-5 z-10 hidden h-9 w-[calc(100%+2.5rem)] christmas:block"
-        viewBox="0 0 1000 40"
+        class="pointer-events-none absolute -top-6 -right-5 -left-5 z-10 hidden h-12 w-[calc(100%+2.5rem)] drop-shadow-[0_2px_2px_rgb(0_0_0/0.35)] christmas:block"
+        viewBox="0 0 1000 48"
         preserveAspectRatio="none"
       >
         <path
-          d="M0 0 H1000 V8 Q981 22 962 8 Q936 28 910 8 Q895 18 880 8 Q857 26 834 8 Q804 32 774 8 Q757 20 740 8 Q721 22 702 8 Q676 28 650 8 Q635 18 620 8 Q597 26 574 8 Q544 32 514 8 Q497 20 480 8 Q461 22 442 8 Q416 28 390 8 Q375 18 360 8 Q337 26 314 8 Q284 32 254 8 Q237 20 220 8 Q201 22 182 8 Q156 28 130 8 Q115 18 100 8 Q77 26 54 8 Q27 32 0 8 Z"
+          d="M0 0 H1000 V16 Q981 30 962 16 Q936 38 910 16 Q895 26 880 16 Q857 36 834 16 Q804 42 774 16 Q757 28 740 16 Q721 30 702 16 Q676 38 650 16 Q635 26 620 16 Q597 36 574 16 Q544 42 514 16 Q497 28 480 16 Q461 30 442 16 Q416 38 390 16 Q375 26 360 16 Q337 36 314 16 Q284 42 254 16 Q237 28 220 16 Q201 30 182 16 Q156 38 130 16 Q115 26 100 16 Q77 36 54 16 Q27 42 0 16 Z"
           fill="#ffffff"
         />
       </svg>
       <svg
         data-decoration="candy-cane"
         aria-hidden="true"
-        class="pointer-events-none absolute -top-9 -left-7 z-20 hidden h-14 w-8 christmas:block"
+        class="pointer-events-none absolute -top-11 -left-8 z-20 hidden h-16 w-9 christmas:block"
         viewBox="0 0 32 56"
       >
         <path
@@ -69,7 +69,7 @@ import { Snowfall } from '../../organisms/snowfall/snowfall';
       <svg
         data-decoration="candy-cane"
         aria-hidden="true"
-        class="pointer-events-none absolute -top-9 -right-7 z-20 hidden h-14 w-8 christmas:block"
+        class="pointer-events-none absolute -top-11 -right-8 z-20 hidden h-16 w-9 christmas:block"
         viewBox="0 0 32 56"
       >
         <path
