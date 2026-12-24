@@ -27,10 +27,10 @@ export const BLOG_TEXTS = {
   },
   unavailable: { it: 'Articoli non disponibili', en: 'Articles unavailable' },
   unavailableMessage: {
-    it: 'Al momento non riesco a caricare gli articoli. Intanto puoi guardare i progetti o scrivermi.',
-    en: 'Articles cannot be loaded right now. Meanwhile, see the projects or get in touch.',
+    it: 'Al momento non riesco a caricare gli articoli. Intanto puoi tornare alla home o scrivermi.',
+    en: 'Articles cannot be loaded right now. Meanwhile, go back to the home page or get in touch.',
   },
-  projectsLink: { it: 'Progetti', en: 'Projects' },
+  homeLink: { it: 'Home', en: 'Home' },
   aboutLink: { it: 'Contatti', en: 'Contacts' },
   opensInNewTab: { it: 'si apre in una nuova scheda', en: 'opens in a new tab' },
 } as const satisfies Record<string, Translation | Record<string, Translation>>;
